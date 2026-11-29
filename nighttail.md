@@ -1,25 +1,24 @@
 # NIGHTTAIL: The Hollow Crown
 
-**Yes, mate—the combination works: Zero-style speed and combat, a gothic castle, and a cast of monkey heroes.** The strongest version is an original game, not a scene-for-scene remake.
+An original 2D action game: fast blade combat, a moonlit gothic castle, and a cast of monkey heroes.
 
-Below are the research findings, the complete **Story 1 campaign plan**, plans for **Stories 2–4**, and a **playable first build**.
+Below are the design lessons, the complete **Story 1 campaign plan**, plans for **Stories 2–4**, and the **first playable build**.
 
 **Scope, honestly:** the build is a short mechanics prototype with a beginning, three areas, a boss, and an ending. It is **not yet the finished one-hour campaign**.
 
-## 1. What to take from the research
+## 1. Design lessons (in our own words)
 
-| Reference | What matters | Our version |
-|---|---|---|
-| **Mega Man Zero 4 — combat** | Sword and ranged combat, plus the Zero Knuckle’s temporary enemy-weapon stealing and environmental interactions. [2][19][21] | Fast blade combat, ranged darts, dash movement, and stealing a weakened guard’s weapon. |
-| **Mega Man Zero 4 — campaign** | A base, selectable boss missions, then final stages—not a single continuous castle. [2][19] | A castle sanctuary with connected wings. The full campaign opens into a choice of routes after its introduction. |
-| **Mega Man Zero 4 — weather** | Weather changes stage difficulty and conditions; harder conditions allow boss EX-skill rewards. [19][21] | **Moon states:** Pale Moon for the standard route; Blood Moon for harder encounters and optional combat rewards. |
-| **Mega Man Zero 4 — progression** | One upgradeable Cyber Elf, enemy-part crafting, and unlockable special attacks. [2][21] | One lantern companion, a small readable relic system, and boss-earned techniques. |
-| **Castlevania: Symphony of the Night** | Castle exploration, combat, and areas opened by newly acquired abilities. [8][20] | Gothic architecture, looping shortcuts, secrets, and movement-gated routes—but retain fast combat. |
-| **Bloons TD 6** | Monkey heroes, upgrades, and activated abilities are central to its identity. [16] | An original monkey-hero team with distinct weapons and powers—not copied hero names, costumes, or dialogue. |
+| Lesson | Our version |
+|---|---|
+| Speed and a sword make combat feel sharp; a ranged option keeps it flexible. | Fast blade combat, ranged darts, a dash with a cooldown. |
+| Taking something from an enemy turns a fight into a choice. | Hit a guard twice, then steal its weapon for a stronger reach. |
+| A hub with routes gives a short game more replay than one long corridor. | A castle sanctuary with connected wings; the full campaign opens into a choice of routes after its introduction. |
+| Changing conditions can make one level play two ways. | **Moon states:** Pale Moon for the standard route; Blood Moon for harder encounters and optional rewards. |
+| Few, readable upgrades beat many small numbers. | One lantern companion, a small relic system, and boss-earned techniques. |
+| A castle feels deep when shortcuts loop back and new moves open old doors. | Gothic architecture, looping shortcuts, secrets and movement-gated routes, without slowing combat. |
+| A hero team works when each member plays differently. | An original monkey-hero team with distinct weapons and powers. |
 
-**Important:** a contemporary Zero 4 reviewer reported roughly five hours for a first completion. Our one-hour campaign should be a deliberately smaller original adventure, not the whole game compressed into an hour. [21]
-
-The research here used written reviews, a detailed gameplay guide, and official product pages. **I have not watched or personally played an entire Zero 4 playthrough during this task.**
+A one-hour campaign must be a deliberately small adventure, not a long game squeezed into an hour.
 
 ---
 
@@ -286,7 +285,7 @@ function platforms(){
   a.push({x:100,y:320,w:128,h:16},{x:1500,y:390,w:160,h:16});
  }
  if(room===2){
-  a[0].w=1800;a.splice(1,1);
+  a.w=1800;a.splice(1,1);
  }
  return a;
 }
