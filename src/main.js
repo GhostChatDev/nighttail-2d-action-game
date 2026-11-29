@@ -77,7 +77,7 @@
       $("bossName").textContent = boss.phase === 2 ? "Bell Regent · Phase 2" : "Bell Regent";
       $("bossCue").textContent = boss.state === "windup" ? `Winding up: ${boss.attack}` : "";
     }
-    if (TEST) $("testlog").textContent = `mode:${g.mode} area:${g.areaIndex + 1} phase:${boss ? boss.phase : 0} jumps:${g.jumps} dashes:${g.dashes} swings:${g.swings} stolen:${g.stolen} windups:${boss ? boss.windups : 0} hp:${p.hp}`;
+    if (TEST) $("testlog").textContent = `jumps:${g.jumps} dashes:${g.dashes} swings:${g.swings} stolen:${g.stolen} windups:${boss ? boss.windups : 0} hp:${p.hp}`;
   }
 
   // ---- One fixed step (1/60 s).
@@ -187,15 +187,7 @@
     god: (v) => { g.testGod = !!v; },
   };
 
-  if (TEST) {
-    $("testlog").hidden = false; $("testpanel").hidden = false;
-    const T = window.nighttailTest;
-    const acts = {
-      guard: () => { if (g.player) { const e = NT.makeEnemy({ type: "guard", x: g.player.x + 22 }); e.face = -1; g.enemies.push(e); } },
-      exit: T.toExit, boss: T.toBoss, hurt: () => T.hurtBoss(13), fall: () => T.setHealth(0), shield: () => T.god(true),
-    };
-    for (const b of document.querySelectorAll("#testpanel button")) b.addEventListener("click", () => { acts[b.dataset.t](); b.blur(); updateHud(true); });
-  }
+  if (TEST) $("testlog").hidden = false;
   fit(); refreshTitle(); show("title");
   requestAnimationFrame(frame);
 })();

@@ -21,7 +21,6 @@ canvas{display:block;image-rendering:pixelated;background:#100d18;max-width:100%
 #bossbar .bar{height:8px;background:#3a3344;border-radius:4px;overflow:hidden}#bossbar .bar b{display:block;height:100%;background:var(--danger);transition:width .2s ease-out}
 #bossbar .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;text-shadow:0 1px 2px #000}
 #toast{position:absolute;left:50%;top:48px;transform:translateX(-50%);pointer-events:none;text-align:center;max-width:90%;text-shadow:0 1px 3px #000;transition:opacity .2s ease-out}
-#testpanel{position:absolute;right:8px;top:56px;display:flex;flex-direction:column;gap:8px;z-index:6}#testpanel button{min-height:32px;padding:4px 8px;font-size:12px}
 #testlog{position:absolute;left:8px;bottom:8px;font:12px monospace;color:#9f9;pointer-events:none;max-width:60%}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:rgba(10,8,16,.84);text-align:center;z-index:5;animation:in .25s ease-out}
 .screen[hidden]{display:none}
@@ -66,7 +65,6 @@ label.vol{display:flex;gap:8px;align-items:center}
   <div id="bossbar" hidden><div class="lbl"><span id="bossName">Bell Regent</span><span id="bossCue"></span></div><div class="bar"><b id="bossFill" style="width:100%"></b></div></div>
   <div id="toast"></div>
   <div id="testlog" hidden></div>
-  <div id="testpanel" hidden><button class="ghost" data-t="guard">Test guard</button><button class="ghost" data-t="exit">Test exit</button><button class="ghost" data-t="boss">Test boss</button><button class="ghost" data-t="hurt">Test hurt boss</button><button class="ghost" data-t="fall">Test fall</button><button class="ghost" data-t="shield">Test shield</button></div>
 
   <section class="screen" id="title">
    <h1>Nighttail: The Hollow Crown</h1>
