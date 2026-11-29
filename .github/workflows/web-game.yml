@@ -1,0 +1,52 @@
+name: Web Game Check
+on:
+  push:
+  workflow_dispatch:
+# One run per commit (no second run for the pull request); a newer push cancels the older run.
+concurrency:
+  group: web-game-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reuse the browser from earlier checks
+        id: browser-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ghost-apt
+          key: ghost-browser-${{ runner.os }}-playwright-1.58.2
+      - name: Install a real browser
+        run: |
+          mkdir -p "$HOME/.cache/ghost-apt/partial"
+          printf 'Dir::Cache::Archives "%s/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/ghost-apt" | sudo tee /etc/apt/apt.conf.d/99ghost-cache >/dev/null
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/ghost-apt" || true
+          sudo rm -f "$HOME/.cache/ghost-apt/lock" || true
+      - name: Keep the browser for the next check
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/ghost-apt
+          key: ghost-browser-${{ runner.os }}-playwright-1.58.2
+      - name: Play the game
+        run: node tests/game.smoke.mjs
+        env:
+          GAME_DIR: .
+          GAME_PAGE: index.html
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-screenshots
+          path: test-results/

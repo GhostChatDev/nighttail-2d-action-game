@@ -187,7 +187,28 @@
     god: (v) => { g.testGod = !!v; },
   };
 
-  if (TEST) $("testlog").hidden = false;
+  // Test-only buttons (shown only with ?test) so browser checks can drive the hook by clicking.
+  if (TEST) {
+    $("testlog").hidden = false;
+    const T = window.nighttailTest;
+    const acts = {
+      "Test guard": () => { if (!g.player) return; T.god(true); const p = g.player; const e = NT.makeEnemy({ type: "guard", x: p.x + p.w + 6 }); e.state = "idle"; e.t = 9999; p.face = 1; g.enemies.push(e); },
+      "Test exit": () => T.toExit(),
+      "Test boss": () => { T.toBoss(); T.god(true); },
+      "Test boss half": () => T.hurtBoss(12),
+      "Test boss kill": () => T.hurtBoss(99),
+      "Test zero health": () => { T.god(false); T.setHealth(0); },
+    };
+    const box = document.createElement("div");
+    box.style.cssText = "position:absolute;right:8px;top:56px;display:flex;flex-direction:column;gap:4px;z-index:6";
+    for (const [label, fn] of Object.entries(acts)) {
+      const b = document.createElement("button");
+      b.className = "ghost"; b.textContent = label; b.style.cssText = "min-height:28px;padding:2px 8px;font-size:12px";
+      b.addEventListener("click", (ev) => { ev.preventDefault(); fn(); updateHud(true); b.blur(); });
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+  }
   fit(); refreshTitle(); show("title");
   requestAnimationFrame(frame);
 })();
