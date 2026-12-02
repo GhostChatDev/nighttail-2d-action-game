@@ -443,6 +443,7 @@ jobs:
           import http from "node:http";
           import { mkdir, readFile, readdir, writeFile, stat } from "node:fs/promises";
           import path from "node:path";
+          import net from "node:net";
           import { spawn } from "node:child_process";
           import { chromium } from "playwright";
 
@@ -452,7 +453,7 @@ jobs:
           const OUT = path.join(BASE, "ghost-screenshots");
           const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon", ".woff": "font/woff", ".woff2": "font/woff2", ".txt": "text/plain", ".wasm": "application/wasm" };
           await mkdir(OUT, { recursive: true });
-          const report = { console: [], page: [], requests: [], overflow: {}, blank: [], views: [], menu: [], clicks: [], serverErrors: [], deadLinks: [], play: [] };
+          const report = { console: [], page: [], requests: [], overflow: {}, blank: [], views: [], menu: [], clicks: [], serverErrors: [], deadLinks: [], play: [], notes: [] };
           let phase = ""; // said with an uncaught error: what the check was doing (the play test)
           let serverOut = ""; // the app's own server output (npm start), shown when the check fails
           // A broken page fails the check (an uncaught error, a blank page, no app, a page that won't open), with
@@ -472,12 +473,14 @@ jobs:
             for (const p of report.play) {
               console.log("PLAY (" + p.view + "): " + p.started + ", " + p.errors + " error(s) in 10 s of play" + (p.state ? ", window.game " + p.state : ""));
               if (p.started === "did nothing") fails.push("the game's Start button did nothing (" + p.view + "): pressing it (a " + (p.view === "phone" ? "tap" : "click") + ") left the start screen up" + (p.state ? " and window.game unchanged" : "") + ". Start must start play on a click AND a tap (pointer or touch events, not only keys)");
+              if (p.softLock) fails.push("the game is soft-locked (" + p.view + "): the game is not over, but " + p.softLock + ". A player must never be trapped: every screen needs a key or a tap that does something, and a Restart / Play again button must always be reachable");
             }
             report.serverErrors = [...new Set(report.serverErrors || [])].slice(0, 6);
             if (report.serverErrors.length) fails.push("the app's own server answered with an error while the first screen loaded (" + report.serverErrors.join(", ") + "): the screen people open shows an error, not the app. Read SERVER OUTPUT below for why. This check gives the app a database when it uses one (DATABASE_URL) and nothing else: anything more the first screen needs (a key, a seeded row, another service) must have a working default, or the screen must work without it");
             for (const b of report.blank) fails.push(b + ": the page is blank (almost no text)");
             for (const c of report.console) console.log("WARN: console error: " + c);
             for (const r of report.requests) console.log("WARN: failed request: " + r);
+            for (const n of [...new Set(report.notes)].slice(0, 12)) console.log("NOTE: " + n);
             for (const m of report.menu) console.log("WARN: " + m);
             if (report.deadLinks.length) fails.push("the app's own menu leads to " + (report.deadLinks.length === 1 ? "a page that doesn't exist" : "pages that don't exist") + " (404): " + report.deadLinks.join(", ") + ". Build the page, or take the item out of the menu");
             // The click test: a button that does nothing is a bug the user would hit at once.
@@ -499,6 +502,8 @@ jobs:
             const worked = report.clicks.filter((c) => c.result === "works" || c.result === "asks for a field first").length;
             if (report.clicks.length) console.log("CLICKS: " + worked + " of " + report.clicks.length + " buttons pressed did something");
             for (const k of Object.keys(report.overflow)) console.log("WARN: " + k + ": the page scrolls sideways by " + report.overflow[k] + "px");
+            if (report.flowsError) console.log("WARN: " + report.flowsError);
+            for (const f of report.flows || []) console.log("BROWSER TEST item " + f.item + ": " + f.result);
             for (const f of fails) console.log("FAIL: " + f);
             if (report.server) {
               report.server.log = serverOut.split("\n").filter((l) => l.trim()).slice(-25);
@@ -516,7 +521,12 @@ jobs:
           // start isn't mistaken for a broken page.
           let url = null;
           let serverChild = null;
-          const SERVER_PORT = 4300 + Math.floor(Math.random() * 500);
+          // A port nobody is using, from the system (a random pick was once already taken: EADDRINUSE). Random only if that fails.
+          const SERVER_PORT = await new Promise((ok) => {
+            const s = net.createServer();
+            s.once("error", () => ok(4300 + Math.floor(Math.random() * 500)));
+            s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); });
+          });
           const SERVER_LIMIT = Number(process.env.SERVER_WAIT_MS) || 90000;
           const startServer = async () => {
             const env = Object.assign({}, process.env, { PORT: String(SERVER_PORT), HOST: "127.0.0.1", HOSTNAME: "127.0.0.1", BROWSER: "none", NODE_ENV: process.env.NODE_ENV || "production" });
@@ -935,11 +945,25 @@ jobs:
             let started = "no Start button (pressed Enter and Space)";
             phase = " (while playing the game for 10 s)";
             if (await start.count().catch(() => 0)) {
+              const words = () => page.evaluate(() => document.body.innerText.replace(/[0-9]+/g, "").replace(/\s+/g, " ").trim()).catch(() => "");
+              const textBefore = await words();
               if (mobile) await start.tap({ timeout: 3000 }).catch(() => {}); else await start.click({ timeout: 3000 }).catch(() => {});
               await page.waitForTimeout(WAIT * 700);
+              // Many games open a briefing first (Play, then Deploy). Press through up to 3 such screens, like a player would.
+              // Real run: Banana Signal (Play, then a briefing with Deploy) failed as "Start did nothing" and "the page is blank".
+              for (let step = 0; step < 3; step++) {
+                const through = page.getByRole("button", { name: /^\s*(deploy|launch|go|ready|confirm|ok|okay|fight|enter|let'?s go|continue|next)\b/i }).filter({ visible: true }).first();
+                if (!(await through.count().catch(() => 0))) break;
+                if (mobile) await through.tap({ timeout: 2000 }).catch(() => {}); else await through.click({ timeout: 2000 }).catch(() => {});
+                await page.waitForTimeout(WAIT * 500);
+              }
               const stillThere = await start.isVisible().catch(() => false);
               const after = await gameState(page);
-              started = (before !== null ? after === before : stillThere) ? "did nothing" : "started";
+              // window.game only tells something when it has a screen, level or score. One with none of them reads null before and
+              // after, which is not "nothing happened": then the page itself decides (the Start button left, or the screen's words changed).
+              const informative = (st) => st !== null && !/^\{"screen":null,"level":null,"score":null\}$/.test(st);
+              const moved = informative(before) || informative(after) ? after !== before : false;
+              started = moved || !stillThere || (await words()) !== textBefore ? "started" : "did nothing";
             } else {
               await page.keyboard.press("Enter").catch(() => {});
               await page.keyboard.press("Space").catch(() => {});
@@ -955,11 +979,183 @@ jobs:
               await page.waitForTimeout(200);
             }
             if (!mobile) await page.keyboard.up("Space").catch(() => {});
+            // Soft-lock check: after the play, is the game stuck? A game that is not over but where no key, tap or Restart changes
+            // the screen traps the player. The screen is compared (picture, page text, window.game) twice in a row, then after
+            // keys and a tap, then after pressing a visible Restart / Play again. A game that still moves or answers is fine.
+            let softLock = "";
+            if (started !== "did nothing") {
+              // A focus ring or hover colour is not the game answering: drop focus and park the mouse before every picture.
+              const snap = async () => (await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }).catch(() => {}), await page.mouse.move(0, 0).catch(() => {}), {
+                shot: await page.screenshot({ timeout: 5000 }).catch(() => null),
+                html: await page.evaluate(() => document.body.innerText + "|" + document.querySelectorAll("*").length).catch(() => ""),
+                st: await gameState(page),
+              });
+              const same = (a, b) => a.html === b.html && a.st === b.st && (!a.shot || !b.shot || a.shot.equals(b.shot));
+              const s1 = await snap();
+              await page.waitForTimeout(600);
+              const s2 = await snap();
+              const again = page.getByRole("button", { name: /restart|play again|try again|new game|retry|start over|replay/i }).filter({ visible: true }).first();
+              if (!same(s1, s2)) {
+                // The screen moves by itself (an animation, a clock, a counter), so "nothing changed" proves nothing. What still
+                // proves a trap: the game says it is over and there is no Restart button to leave that screen.
+                const isOver = (st) => /"screen":"[^"]*(over|dead|lost|ended|fail)[^"]*"/i.test(st || "");
+                if (isOver(s2.st)) {
+                  if (!(await again.count().catch(() => 0))) softLock = "the game says it is over and there is no Restart / Play again button";
+                  else {
+                    if (mobile) await again.tap({ timeout: 2000 }).catch(() => {}); else await again.click({ timeout: 2000 }).catch(() => {});
+                    await page.waitForTimeout(500);
+                    if (isOver((await snap()).st)) softLock = "the game says it is over and the Restart / Play again button does nothing";
+                  }
+                }
+              } else {
+                // The screen is still. Each key and the tap is tried on its own (Left then Right can undo each other), and one
+                // input that changes the screen is enough to call the game responsive.
+                const cb = await page.locator("canvas").first().boundingBox().catch(() => null);
+                let prev = s2;
+                let responsive = false;
+                for (const k of ["Enter", "Space", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "z", "x", "tap"]) {
+                  if (k !== "tap") await page.keyboard.press(k).catch(() => {});
+                  else if (cb) { if (mobile) await page.touchscreen.tap(cb.x + cb.width / 2, cb.y + cb.height / 2).catch(() => {}); else await page.mouse.click(cb.x + cb.width / 2, cb.y + cb.height / 2).catch(() => {}); }
+                  await page.waitForTimeout(250);
+                  const cur = await snap();
+                  if (!same(prev, cur)) { responsive = true; break; }
+                  prev = cur;
+                }
+                if (!responsive) {
+                  if (!(await again.count().catch(() => 0))) softLock = "no key or tap changes the screen and there is no Restart / Play again button";
+                  else {
+                    if (mobile) await again.tap({ timeout: 2000 }).catch(() => {}); else await again.click({ timeout: 2000 }).catch(() => {});
+                    await page.waitForTimeout(500);
+                    if (same(prev, await snap())) softLock = "no key or tap changes the screen and the Restart / Play again button does nothing";
+                  }
+                }
+              }
+            }
             phase = "";
-            return { view: name, started, errors: report.page.length - errorsBefore, state: await gameState(page) };
+            return { view: name, started, errors: report.page.length - errorsBefore, state: await gameState(page), softLock };
           };
 
           const VIEWS = [["desktop", 1280, 800, false], ["tablet", 820, 1100, false], ["phone", 390, 844, true]];
+          // The browser tests Ghost Code wrote for its checklist ("Done means" items), from ghost-checks.json: each runs in a new
+          // browser (signed in when the app has a login), step by step, and the first step that fails is said with its item number.
+          // A failing test is reported, not a broken page: the final report shows the item as not proven.
+          const CHECKS_FILE = "ghost-checks.json";
+          const stepSay = (s) => Object.keys(s).filter((k) => k !== "with").map((k) => k + (s[k] === true ? "" : " '" + String(s[k]).slice(0, 60) + "'")).join(" ");
+          const firstVisible = async (locators) => {
+            for (const l of locators) { const f = l.filter({ visible: true }).first(); if (await f.count().catch(() => 0)) return f; }
+            return null;
+          };
+          const textShows = async (page, t, ms) => {
+            for (const until = Date.now() + ms; ; await page.waitForTimeout(250)) {
+              if (await page.getByText(t).filter({ visible: true }).count().catch(() => 0)) return true;
+              if (Date.now() > until) return false;
+            }
+          };
+          const runStep = async (page, s) => {
+            if (typeof s.click === "string") {
+              const b = await firstVisible([...["button", "link", "tab", "checkbox", "menuitem"].map((role) => page.getByRole(role, { name: s.click })), page.getByText(s.click)]);
+              if (!b) return "couldn't find it on the page";
+              await b.click({ timeout: 3000 });
+              await page.waitForTimeout(WAIT * 500);
+              return null;
+            }
+            if (typeof s.fill === "string") {
+              // A box people type in or pick from, never a section that shares its label ("Title" on a heading area).
+              const box = page.locator("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]:not([contenteditable=false])");
+              const f = await firstVisible([page.getByLabel(s.fill).and(box), page.getByPlaceholder(s.fill).and(box), page.getByRole("textbox", { name: s.fill }), page.getByRole("combobox", { name: s.fill }).and(box)]);
+              if (!f) return "no box with that label or placeholder";
+              if ((await f.evaluate((el) => el.tagName).catch(() => "")) === "SELECT") await f.selectOption({ label: String(s.with ?? "") }, { timeout: 3000 });
+              else await f.fill(String(s.with ?? ""), { timeout: 3000 });
+              return null;
+            }
+            if (typeof s.press === "string") { await page.keyboard.press(s.press); await page.waitForTimeout(WAIT * 500); return null; }
+            if (typeof s.see === "string") return (await textShows(page, s.see, 4000)) ? null : "not on the page";
+            if (typeof s.notSee === "string") { await page.waitForTimeout(WAIT * 800); return (await page.getByText(s.notSee).filter({ visible: true }).count().catch(() => 0)) ? "still on the page" : null; }
+            if (typeof s.go === "string") { await page.goto(new URL(s.go, url).href, { waitUntil: "load" }); await page.waitForTimeout(WAIT * 600); return null; }
+            if (s.reload === true) { await page.reload({ waitUntil: "load" }); await page.waitForTimeout(WAIT * 800); return null; }
+            if (typeof s.wait === "number") { await page.waitForTimeout(Math.min(3000, Math.max(0, s.wait))); return null; }
+            // Screens the first picture can't show (29 Nov 2026: a library card only there after a file is opened, an install
+            // prompt only there on a phone that offers to install): a test gets there and takes a picture of what it reached.
+            if (typeof s.upload === "string") {
+              if (typeof s.with !== "string") return "needs \"with\" (the file's text)";
+              const box = page.locator("input[type=file]").first();
+              if (!(await box.count().catch(() => 0))) return "no file box on the page";
+              const name = s.upload.slice(0, 120);
+              const ext = (name.split(".").pop() || "").toLowerCase();
+              const mimeType = { md: "text/markdown", markdown: "text/markdown", csv: "text/csv", json: "application/json", html: "text/html", svg: "image/svg+xml" }[ext] || "text/plain";
+              await box.setInputFiles({ name, mimeType, buffer: Buffer.from(s.with) });
+              await page.waitForTimeout(WAIT * 800);
+              return null;
+            }
+            if (typeof s.event === "string") {
+              if (s.event !== "beforeinstallprompt") return "only beforeinstallprompt can be sent (the browser's offer to install the app)";
+              await page.evaluate(() => {
+                const e = new Event("beforeinstallprompt", { cancelable: true });
+                e.prompt = async () => {};
+                e.userChoice = Promise.resolve({ outcome: "dismissed", platform: "web" });
+                window.dispatchEvent(e);
+              });
+              await page.waitForTimeout(WAIT * 600);
+              return null;
+            }
+            if (typeof s.shot === "string") {
+              report.flowShots = report.flowShots || [];
+              if (report.flowShots.length >= 3) return null; // at most 3 pictures from the tests
+              const name = "flow-" + (report.flowShots.length + 1);
+              const jpg = await page.screenshot({ type: "jpeg", quality: 60 });
+              await writeFile(path.join(OUT, name + ".jpg"), jpg);
+              await writeFile(path.join(OUT, name + ".thumb.jpg"), await thumbOf(page.context(), jpg));
+              report.flowShots.push({ name, label: s.shot.slice(0, 30) });
+              return null;
+            }
+            return "not a step this test knows (click, fill with, press, see, notSee, go, reload, wait, upload with, event, shot)";
+          };
+          const browserTests = async (browser) => {
+            const raw = await readFile(path.join(BASE, CHECKS_FILE), "utf8").catch(() => null);
+            if (raw === null) return;
+            let list;
+            try {
+              const j = JSON.parse(raw);
+              list = Array.isArray(j) ? j : j && j.checks;
+              if (!Array.isArray(list)) throw new Error('no "checks" list');
+            } catch (e) {
+              report.flowsError = CHECKS_FILE + " couldn't be read: " + String(e.message).split("\n")[0];
+              return;
+            }
+            report.flows = [];
+            for (const c of list.slice(0, 8)) {
+              const item = Number(c && c.item);
+              const forText = String((c && c.for) || "").slice(0, 200); // the item's own text: the test counts only for an item that says it
+              const steps = c && Array.isArray(c.steps) ? c.steps.slice(0, 15) : [];
+              if (!Number.isInteger(item) || item < 1 || !steps.length) { report.flows.push({ item: Number.isInteger(item) ? item : 0, result: "skipped (it needs an item number and a list of steps)", for: forText }); continue; }
+              const phone = c.size === "phone";
+              const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
+              const page = await context.newPage();
+              let result = "passed";
+              try {
+                await page.goto(url, { waitUntil: "load", timeout: 20000 });
+                await page.waitForTimeout(WAIT * 800);
+                // Signed in like a real user: the login test's account (a server keeps it), or a new sign-up (an app that keeps accounts in the browser).
+                if (report.login && report.login.result === "ok" && (await askingPassword(page)) && !(await logIn(page, CREDS.pass))) {
+                  await clickText(page, SIGNUP);
+                  await fillAuth(page, CREDS.pass);
+                  await submitAuth(page, SIGNUP);
+                }
+                for (let i = 0; i < steps.length; i++) {
+                  const s = steps[i] && typeof steps[i] === "object" ? steps[i] : {};
+                  const why = await Promise.race([runStep(page, s).catch((e) => String(e.message).split("\n")[0]), new Promise((r) => setTimeout(() => r("took longer than 15 seconds"), 15000))]);
+                  if (why) { result = "failed at step " + (i + 1) + " (" + stepSay(s) + "): " + why; break; }
+                }
+                // Clicks, waits and shots assert nothing: a test passes only when it also checked what the person sees.
+                if (result === "passed" && !steps.some((s) => s && (typeof s.see === "string" || typeof s.notSee === "string"))) result = "checked nothing (it has no see or notSee step: add one for what the person should see)";
+              } catch (e) {
+                result = "could not run (" + String(e.message).split("\n")[0] + ")";
+              }
+              report.flows.push({ item, result, for: forText });
+              await within(context.close().catch(() => null), 10000);
+            }
+          };
+
           const browser = await chromium.launch();
           let frozenPage = false; // a frozen page is frozen at every size: one report, no 20-second wait per size
           for (const [name, width, height, mobile] of VIEWS) {
@@ -968,13 +1164,16 @@ jobs:
             const page = await context.newPage();
             const scripts = name === "desktop" ? await watchScripts(context, page) : { cdp: null, files: new Map() };
             page.on("pageerror", (e) => report.page.push(name + phase + ": " + e.message));
-            page.on("console", (m) => { if (m.type() === "error" && !/favicon/i.test(m.text())) report.console.push(name + ": " + m.text().slice(0, 300)); });
+            // Signed out, a sign-in-required endpoint answers 401: expected, so a note, never a console error or a failed request.
+            // (Chromium's console line for it has no address, only "status of 401": that exact line is skipped, every other error stays.)
+            page.on("console", (m) => { if (m.type() === "error" && !/favicon/i.test(m.text()) && !/status of 401/.test(m.text())) report.console.push(name + ": " + m.text().slice(0, 300)); });
             // While the first screen loads: an error from the app's OWN server (5xx) means the screen people open is an error
             // message, not the app. That fails the check (a kanban build was green on "Could not load board": every picture
             // was that message, and the 503 behind it was only a warning). Other hosts and 4xx stay warnings.
             let firstScreen = true;
             page.on("response", (r) => {
-              if (r.status() >= 400 && !/favicon/i.test(r.url())) report.requests.push(name + ": " + r.status() + " " + r.url().replace(url, "/"));
+              if (r.status() === 401 && !/favicon/i.test(r.url())) report.notes.push(name + ": 401 " + r.url().replace(url, "/") + " (signed out: expected)");
+              else if (r.status() >= 400 && !/favicon/i.test(r.url())) report.requests.push(name + ": " + r.status() + " " + r.url().replace(url, "/"));
               if (firstScreen && r.status() >= 500 && r.url().startsWith(new URL(url).origin)) report.serverErrors.push(r.status() + " " + new URL(r.url()).pathname);
             });
             try {
@@ -990,12 +1189,21 @@ jobs:
               const measure = () => page.evaluate(() => {
                 const clipOf = (el) => {
                   let box = { l: 0, t: 0, r: Math.max(document.documentElement.scrollWidth, window.innerWidth), b: Math.max(document.documentElement.scrollHeight, window.innerHeight) };
+                  // The body's "overflow: hidden" is taken up by the window, so it clips to the window, not to the body's own height.
+                  // Real run: a game whose whole screen was position: fixed inside a body with no height of its own (so a body box of
+                  // height 0) was failed as "blank" on every screen size, with 346 words in view.
+                  const rootVisible = getComputedStyle(document.documentElement).overflow === "visible";
+                  // A position: fixed box is placed against the window, so the ancestors above it don't clip it (unless one has a
+                  // transform or filter, which becomes its containing block).
+                  let fixed = false;
                   for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
                     const s = getComputedStyle(a);
-                    if (s.overflowX !== "visible" || s.overflowY !== "visible") {
-                      const r = a.getBoundingClientRect();
+                    if (fixed && (s.transform !== "none" || s.filter !== "none")) fixed = false;
+                    if (!fixed && (s.overflowX !== "visible" || s.overflowY !== "visible")) {
+                      const r = a === document.body && rootVisible ? { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight } : a.getBoundingClientRect();
                       box = { l: Math.max(box.l, r.left), t: Math.max(box.t, r.top), r: Math.min(box.r, r.right), b: Math.min(box.b, r.bottom) };
                     }
+                    if (s.position === "fixed") fixed = true;
                   }
                   return box;
                 };
@@ -1394,6 +1602,7 @@ jobs:
             if (scripts.cdp) await within(scripts.cdp.send("Debugger.disable").catch(() => null), 2000);
             await within(context.close().catch(() => null), 10000); // a frozen page can hold up closing
           }
+          if (url && !frozenPage) await browserTests(browser).catch((e) => { report.flowsError = "the browser tests could not run (" + String(e.message).split("\n")[0] + ")"; });
           await within(browser.close().catch(() => null), 10000);
           if (server) server.close();
           await finish();
