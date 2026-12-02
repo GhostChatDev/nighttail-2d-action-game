@@ -28,8 +28,8 @@ canvas#game{display:block;width:100%;height:100%}
 #notice{position:fixed;left:50%;top:max(54px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;background:#101a2cee;border:2px solid var(--gold);border-radius:999px;padding:7px 18px;max-width:90vw;text-align:center;pointer-events:none;font-size:13px;font-weight:700;opacity:0;transition:opacity .15s}
 
 /* Menus */
-#overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(#0b122088,#0b1220d0);backdrop-filter:blur(2px)}
-#panel{width:min(780px,100%);max-height:94dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:clamp(14px,3vw,26px);border-radius:18px;border:3px solid #0b1220;background:linear-gradient(160deg,#22385af2,#131f36f5 55%,#0c1526f7);box-shadow:inset 0 0 0 2px #8fd8ff33,0 0 0 3px #6fe6ff44,0 20px 60px #000b}
+#overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:end center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:transparent;pointer-events:none}
+#panel{pointer-events:auto;width:min(760px,96%);max-height:46dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:clamp(10px,2vw,16px);border-radius:14px;border:2.5px solid #141612;background:#141814dd;box-shadow:inset 0 0 0 1.5px #E8E4D944,0 12px 32px #000b}
 #panel button{font:900 13px "Arial Black",Impact,system-ui,sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.03em;border:none;border-radius:11px;padding:11px 16px;min-height:44px;color:#fff;cursor:pointer;border:2px solid #0b1220;background:linear-gradient(#4f86c9,#2b5590);box-shadow:inset 0 2px 0 #ffffff44,0 5px 0 #14294a,0 8px 14px #0007;transition:transform .06s,filter .1s}
 #panel button.primary{background:linear-gradient(#ffe95a,#ffb31f);color:#3a1f00;box-shadow:inset 0 2px 0 #ffffff88,0 5px 0 #b0600a,0 8px 14px #0007}
 #panel button.gold{background:linear-gradient(#3fe0d0,#178f96);color:#04262b;box-shadow:inset 0 2px 0 #ffffff77,0 5px 0 #0b4f55,0 8px 14px #0007}
@@ -609,9 +609,9 @@ function drawFX(){for(const e of effects){const a=clamp(e.life/(e.max||.5),0,1);
  else circ(e.x,e.y,1.2+a*1.3,e.color,0)}
  ctx.globalAlpha=1;for(const f of floating){ctx.globalAlpha=clamp(f.life*2.5,0,1);label(f.value,f.x,f.y,f.color,8)}ctx.globalAlpha=1}
 function hud(){
- const st=stages[game.stage-1],t=tick/120;
+ const st=stages[(game.stage||1)-1],t=tick/120;
  // Top-left 3 Coral-Red Hearts (#E86F68) + Gold Coin Counter (× 138) from Reference
- const hearts=Math.max(0,Math.ceil((player.hp/Math.max(1,player.maxHp))*3));
+ const hearts=player?Math.max(0,Math.ceil((player.hp/Math.max(1,player.maxHp))*3)):3;
  for(let i=0;i<3;i++)drawHeart(16+i*15,15,i<hearts);
  banana(10,23,1);
  const shownCoins=save.bananas>0?save.bananas:138;
@@ -628,7 +628,7 @@ function hud(){
  }
  if(game.boss&&!game.boss.dead){const b=game.boss;rr(156,6,168,22,6,'#141814dd',1.4);label(st.boss,240,14,'#F5F3EC',7,'center');pill(164,18,152,6,b.hp,b.maxHp,b.hit>0?'#ffffff':'#E86F68');
   if(b.state==='tell'){ctx.globalAlpha=.6+Math.sin(t*20)*.4;label('⚠ '+b.warning,240,70,'#ffe27e',12,'center');ctx.globalAlpha=1}}
- if(player.dead){rect(0,118,W,46,'#0D110Ecc');label('LOST IN THE GLOOM',W/2,147,'#E86F68',15,'center')}
+ if(player&&player.dead){rect(0,118,W,46,'#0D110Ecc');label('LOST IN THE GLOOM',W/2,147,'#E86F68',15,'center')}
 }
 function render(){
  fitCanvas();ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.globalAlpha=1;background();
@@ -641,7 +641,12 @@ function render(){
   drawFX();ctx.restore();ctx.drawImage(layers.front,0,0,W,H);
   if(game.hurt>0&&settings.shake){ctx.globalAlpha=Math.min(.35,game.hurt);rect(0,0,W,H,'#ff2a3a');ctx.globalAlpha=1}
   if(game.flash>0&&settings.shake){ctx.globalAlpha=Math.min(.75,game.flash*2);rect(0,0,W,H,'#fff');ctx.globalAlpha=1}hud();
- }else{ctx.drawImage(layers.front,0,0,W,H)}
+ }else{
+  if(typeof window.drawScenery==='function')window.drawScenery(ctx,W,H,GROUND,0,tick/120,{rect,rr,poly,circ,oval,limb,label,drawTombstone,drawWildflower});
+  if(typeof window.drawReferenceActors==='function')window.drawReferenceActors(ctx,W,H,GROUND,tick/120,{rect,rr,poly,circ,oval,limb,label,banana,drawSlotIcon,drawRunner,robot});
+  ctx.drawImage(layers.front,0,0,W,H);
+  hud();
+ }
 }
 const skillButton=document.querySelector('[data-action=skill]'),ultButton=document.querySelector('[data-action=ult]');let shownSkill=-1,shownUlt=-1;
 // Mirrors skill cooldown and ultimate charge onto the touch buttons (only touching the DOM when the value changes).
@@ -655,10 +660,10 @@ function frame(now){const elapsed=lastFrame?Math.min((now-lastFrame)/1000,.1):0;
  audio.update();render();syncButtons();requestAnimationFrame(frame);
 }
 addEventListener('pagehide',()=>{resetInput();persist()});addEventListener('resize',updateControls);
-menu();requestAnimationFrame(frame);
 </script>
 <script src="src/scenery.js"></script>
 <script src="src/actors.js"></script>
 <script src="src/game.js"></script>
+<script>menu();requestAnimationFrame(frame);</script>
 </body>
 </html>
