@@ -1,3 +1,12 @@
+# Nighttail and the Sleeping Graves
+
+A nameless little courier in a mossy plaid cloak tends the forest graveyard, where every grave sleeps beneath wildflowers.
+One dusk the great mausoleum creaks open, and the hum beneath the graves falls silent — something is carrying the sleepers into the dark.
+She counts three hearts' worth of courage and steps through the black door to steal them back; the thing inside turns around wearing her own face.
+**Nighttail and the Sleeping Graves**
+
+---
+
 # Ruin Core — Five-Step Game Build Plan
 
 > Working title. Build a landscape, single-player action-platformer and tower-defense game inspired by the supplied gameplay reference.
@@ -431,3 +440,6 @@ These instructions apply after the Xcode project has been created in Step 1.
 ## 8. Definition of Done
 
 Version one is complete when a clean checkout builds in the documented Xcode environment, a player can finish all ten waves with working combat and defenses, the acceptance checklists pass, all required resources are included legally, and the repository documents its actual tested state.
+
+---
+<img src="https://ghostchat.tech/icons/ghost-code-dev.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)

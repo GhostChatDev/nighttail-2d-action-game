@@ -21,7 +21,7 @@ body{background:var(--vignette);font-family:"Trebuchet MS","Gill Sans",system-ui
 canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit}
 /* ---- HUD (matches reference: hearts + x coins left, item slots right) ---- */
-#hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+#hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums;z-index:5}
 #status{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px}
 #hearts{display:flex;gap:7px}
 #hearts svg{width:36px;height:32px;transition:opacity .2s,transform .2s}
@@ -254,10 +254,17 @@ function levelComplete(){
   showCard('Level '+(level-1)+' cleared','Every sleeper she could carry is back under the wildflowers.<br><br>The path runs on toward Level '+level+'. Coins so far: '+save.coins+'.','NEXT LEVEL',()=>{setupLevel();state='play';hideCard();});
 }
 function useItem(n){
-  if(state!=='play')return;
-  if(n===1){ // flower heals a heart
-    if(flowers<=0||hearts>=maxHearts){pop('no flowers to spare');return;}
-    flowers--;hearts=Math.min(maxHearts,hearts+1);pop('a heart returned');
+  if(state!=='play'){state='play';hideCard();}
+  if(n===1){ // flower heals a heart, or blesses +5 coins at full health
+    if(flowers<=0){pop('no flowers left');return;}
+    flowers--;
+    if(hearts<maxHearts){
+      hearts=Math.min(maxHearts,hearts+1);
+      pop('a heart returned');
+    }else{
+      coins+=5;save.coins=(save.coins||138)+5;persist();
+      pop('+5 flower blessing');
+    }
   }else{ // crystal shield
     if(crystals<=0){pop('no crystal left');return;}
     crystals--;shield=1;pop('ward raised');
@@ -622,7 +629,7 @@ slot1El.addEventListener('click',()=>useItem(1));
 slot2El.addEventListener('click',()=>useItem(2));
 
 pauseBtnEl.addEventListener('click',()=>{
-  if(state==='play'){
+  if(state==='play'||state==='title'){
     state='pause';
     showCard('Paused','Take a breath beneath the mossy pines.<br><br>Coins kept: '+(save.coins||138)+' · Level '+level,'RESUME',()=>{state='play';hideCard();});
   }else if(state==='pause'){
