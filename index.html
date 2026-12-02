@@ -619,3 +619,93 @@ menu();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+,mx+30,my,mx+30,my-140,mx,my-180,mx-30,my-140],'#B8B2A6',1.6);
+ poly([mx-14,my-92,mx+14,my-92,mx+14,my-40,mx,my-64,mx-14,my-40],'#0A0B0D',1.4);
+ circ(mx,my-70,2.4,'#F5F3EC',0);
+ rr(mx-78,my-18,30,18,3,'#B8B2A6',1.4);rr(mx+48,my-18,30,18,3,'#B8B2A6',1.4);
+ for(const c of [[mx-84,my-8],[mx+84,my-8]]){poly([c[0],c[1]-10,c[0]+6,c[1]-4,c[0]+4,c[1],c[0],c[1]-2,c[0]-4,c[1],c[0]-6,c[1]-4],'#F5F3EC',.9)}
+ // ground platforms (moss cap + dark earth)
+ for(const f of platforms){
+  rr(f.x,f.y,f.w,26,4,'#23201B',1.6);
+  rr(f.x-3,f.y-6,f.w+6,10,5,'#7CA142',1.4);
+  rect(f.x+4,f.y-4,f.w-8,3,'#96B856');
+  ctx.strokeStyle='#141612';ctx.lineWidth=.7;
+  for(let i=1;i<Math.floor(f.w/46);i++){ctx.beginPath();ctx.moveTo(f.x+i*46,f.y+6);ctx.lineTo(f.x+i*46-6,f.y+22);ctx.stroke()}
+  for(let i=0;i<Math.floor(f.w/56);i++)drawWildflower(f.x+22+i*56+((i*7)%13),f.y,'#E86B6F');
+ }
+ // spike pit
+ for(const s of spikes)poly([s.x,s.y,s.x+8,s.y-24,s.x+16,s.y+0,s.x+8,s.y].map((v,i)=>i%2?v+s.y-v:v),'#C5C9C6',1.4);
+ // draw moving scene bits via scenery.js (background stairs, floating island, signpost)
+ window.drawScenery(ctx,W,H,GROUND,cam.x,t,helpers);
+ // coins, crystals, flowers
+ coins.forEach((c,i)=>{if(!c.got)drawCoin(c,i)});
+ crystals.forEach(drawCrystal);
+ flowers.forEach(f=>drawWildflower(f.x,f.y+8,'#F5F3EC'));
+ // creatures
+ drawToad();drawGhost();
+ // foreground vignette bushes + trunks
+ poly([0,H,140,H,140,GROUND-40,90,GROUND-70,40,GROUND-30,0,GROUND+10],'#0D110E',0);
+ poly([W,H,W-150,H,W-150,GROUND-40,W-90,GROUND-80,W-40,GROUND-30,W,GROUND+10],'#0D110E',0);
+ for(let i=0;i<12;i++){const x=i*(W/11);circ(x,H-16+((i%3)*6),34+((i*13)%22),'#0D110E',0)}
+ // heroine on top
+ drawHeroine();
+}
+function render(){
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ drawStage();
+ drawHUD();
+ if(dead)over();
+ if(done)won();
+}
+function over(){ctx.fillStyle='rgba(13,17,14,.75)';ctx.fillRect(0,H/2-70,W,140);label('THE GRAVE KEEPS YOU',W/2,H/2-8,'#F5F3EC',30,'center');label('press R to try again',W/2,H/2+26,'#B8C4A8',14,'center')}
+function won(){ctx.fillStyle='rgba(13,17,14,.75)';ctx.fillRect(0,H/2-70,W,140);label('LEVEL '+save.level+' CLEARED',W/2,H/2-8,'#F2C14E',30,'center');label('press R for the next night',W/2,H/2+26,'#F5F3EC',14,'center')}
+function fit(){const s=document.getElementById('stage');cv.width=s.clientWidth*2;cv.height=s.clientHeight*2}
+addEventListener('resize',fit);fit();
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ update(dt);render();requestAnimationFrame(frame);
+}
+// start on first interaction (audio-free game)
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>();ctx.font='bold 20px "Trebuchet MS",sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#141612';ctx.textAlign='left';ctx.strokeText('× '+save.coins,54,96);ctx.fillStyle='#fff';ctx.fillText('× '+save.coins,54,96);ctx.restore();
+ const slots=[['flower',save.flowers,'1'],['crystal',save.crystals,'2']];
+ slots.forEach((s,i)=>{
+  const x=W-124+i*56,y=20;
+  rr(x,y,48,48,8,'#14181acc',1);
+  ctx.save();ctx.strokeStyle='#E8E4D9';ctx.lineWidth=2;rr(x+2,y+2,44,44,6,null,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,44,44);ctx.clip();drawSlotIcon(s[0],x+24,y+26,2);ctx.restore();
+  label('x'+s[1],x+44,y+46,'#F5F3EC',12,'right');
+  rr(x+17,y+42,14,12,4,'#F5F3EC',1);label(s[2],x+24,y+51,'#141612',10,'center');
+ });
+}
+function banner(txt,sub,col){
+ ctx.fillStyle='rgba(13,17,14,.78)';ctx.fillRect(0,H/2-76,W,152);
+ label(txt,W/2,H/2-10,col,32,'center');
+ label(sub,W/2,H/2+30,'#F5F3EC',15,'center');
+}
+function render(){
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ ctx.clearRect(0,0,W,H);
+ drawStage();
+ drawHUD();
+ if(state.mode==='dead')banner('THE GRAVE KEEPS YOU','press R (or tap) to try again','#E86F68');
+ if(state.mode==='won')banner('NIGHT '+(save.level-1)+' CLEARED','press R (or tap) for the next night','#F2C14E');
+}
+cv.addEventListener('pointerdown',()=>{if(state.mode!=='play')restart()});
+function fit(){const s=document.getElementById('stage');cv.width=s.clientWidth*Math.min(2,devicePixelRatio||1)*1;cv.height=s.clientHeight*Math.min(2,devicePixelRatio||1)}
+addEventListener('resize',fit);fit();
+if('ontouchstart' in window)document.body.className='touch';
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ update(dt);render();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
