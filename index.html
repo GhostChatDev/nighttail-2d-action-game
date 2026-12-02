@@ -581,7 +581,7 @@ function hud(){
  const full=game.ult>=100;pill(47,27.5,86,5.5,game.ult,100,full&&tick%40<20?'#fff7c2':'#ffc53d');label(full?'ULT READY':'ULT',136,33,full?'#fff7c2':'#ffdf7b',6);
  const busy=player.skillCD>0,low=player.en<sk.en;label(sk.name.toUpperCase()+(busy?'  '+player.skillCD.toFixed(1)+'s':low?'  LOW ION':'  READY'),7,45,busy||low?'#93a0c4':'#ffe66a',6.5);
  label('RETRY '+Math.max(0,game.retries)+' · '+(game.difficulty||settings.difficulty).toUpperCase(),7,54,'#b9c6dd',6);
- rr(398,25,76,15,7.5,'#101a2ccc',1.4);banana(403,28,1);label(String(save.bananas),469,36,'#ffe14d',8.5,'right');label('R'+game.stage+' · '+clock(game.time),472,50,'#dbe6f5',6.5,'right');
+ rr(398,25,76,15,7.5,'#101a2ccc',1.4);banana(403,28,1);label(String(save.bananas),469,36,'#ffe14d',8.5,'right');label('LEVEL '+game.stage+'/9 · '+clock(game.time),472,50,'#dbe6f5',6.5,'right');
  if(game.boss&&!game.boss.dead){const b=game.boss;rr(176,5,214,24,8,'#101a2cdd',1.6);label(st.boss+(b.phase>2?' · LAST STAND':b.phase>1?' · OVERCLOCK':''),283,14.5,'#ffe7ac',7.5,'center');pill(184,18,198,7,b.hp,b.maxHp,b.hit>0?'#ffffff':'#ff4d4d');
   if(b.state==='tell'){ctx.globalAlpha=.6+Math.sin(t*20)*.4;label('⚠ '+b.warning,240,70,'#ffe27e',12,'center');ctx.globalAlpha=1}}
  else{pill(170,9,140,5,player.x,level.arena,st.color);label('RELAY APPROACH',240,22,'#b9cbe0',6,'center')}
