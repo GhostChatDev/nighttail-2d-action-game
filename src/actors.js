@@ -2,15 +2,20 @@
 /* ============ Nighttail — Heroine, Creatures & Collectibles Renderer (src/actors.js) ============ */
 (function () {
   window.NighttailActors = {
-    version: "1.2.0",
+    version: "1.3.0",
     getState() {
+      const live = window.__nighttailLiveState;
+      if (!live) return null;
       return {
-        hearts: typeof hearts !== "undefined" ? hearts : 3,
-        coins: typeof save !== "undefined" ? save.coins : 138,
-        flowers: typeof flowers !== "undefined" ? flowers : 2,
-        crystals: typeof crystals !== "undefined" ? crystals : 1,
-        level: typeof level !== "undefined" ? level : 1
+        hearts: live.hearts,
+        maxHearts: live.maxHearts,
+        coins: live.coins,
+        flowers: live.flowers,
+        crystals: live.crystals,
+        level: live.level,
+        hero: live.hero
       };
     }
   };
 })();
+

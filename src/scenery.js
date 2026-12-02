@@ -8,97 +8,37 @@
       signpost, 6 pit spikes, wildflowers, and the gothic stone mausoleum portal
    5. Heavy pitch-black (#0D110E) foreground tree trunks, canopies, and bottom shrubbery
 ======================================================================================*/
+(function () {
+  window.drawScenery = function drawScenery(ctx, W, H, GROUND, cam, t, helpers) {
+    if (!ctx || !helpers) return;
+    const { rect, rr, poly, circ, oval, limb, label, drawTombstone, drawWildflower } = helpers;
+    // Reference graveyard hill staircase & arched shrine in the background
+    const sx = 240 - (cam * 0.25) % 480;
+    for (let i = 0; i < 6; i++) {
+      rr(sx + i * 14, GROUND - 38 - i * 11, 28, 10, 2, '#C9C2B2', 1.1);
+    }
+    // Arched hill shrine at top of steps
+    rr(sx + 74, GROUND - 140, 28, 38, [14, 14, 2, 2], '#B8B2A6', 1.3);
+    rr(sx + 80, GROUND - 130, 16, 26, [8, 8, 1, 1], '#4E6B48', 1);
+    drawTombstone(sx - 24, GROUND - 34, 15, 22, '#9C9689');
+    drawTombstone(sx + 48, GROUND - 66, 14, 20, '#7D786D');
+    // Upper-left floating mossy island with gravestone & tulips
+    const ix = 135 - (cam * 0.45) % 480, iy = 112 + Math.sin(t * 1.6) * 2;
+    rr(ix, iy + 5, 96, 18, 5, '#23201B', 1.3);
+    rr(ix - 2, iy, 100, 8, 4, '#7CA142', 1.2);
+    rect(ix + 2, iy + 1, 92, 2.5, '#96B856');
+    drawTombstone(ix + 40, iy, 16, 22, '#595652');
+    drawWildflower(ix + 18, iy, '#F2C14E');
+    drawWildflower(ix + 28, iy, '#E86F68');
+    drawWildflower(ix + 68, iy, '#F4978E');
+    drawWildflower(ix + 78, iy, '#E86F68');
+    // Wooden arrow signpost on left starting ground
+    const px = 38 - cam;
+    if (px > -40 && px < W + 40) {
+      rr(px + 8, GROUND - 26, 5, 26, 1.5, '#7a5c3e', 1.1);
+      poly([px, GROUND - 22, px + 24, GROUND - 22, px + 30, GROUND - 16, px + 24, GROUND - 10, px, GROUND - 10], '#9E7B56', 1.2);
+      limb([px + 6, GROUND - 16, px + 20, GROUND - 16], 1.5, '#F5F3EC');
+    }
+  };
+})();
 
-window.drawScenery = function drawScenery(t) {
-  sky(t);
-  farScene(t);
-  midGraveyard(t);
-  const lw = LEVEL_W();
-
-  // Upper-left floating mossy island (with gravestone & colorful tulips as in reference)
-  const isl1X = 390, isl1Y = GROUND - 205, isl1W = 240;
-  drawFloatingIsland(isl1X, isl1Y, isl1W, t);
-  drawIslandGraveAndTulips(isl1X, isl1Y, isl1W, t);
-
-  // Lower-right floating mossy island (under the 2 purple crystals & 3 gold coins)
-  const isl2X = 855, isl2Y = GROUND - 110, isl2W = 165;
-  drawFloatingIsland(isl2X, isl2Y, isl2W, t);
-
-  // Main ground blocks separated by the spike pit (left) and wildflower gap (right)
-  groundBlock(0, GROUND, 430, 140);
-  groundBlock(610, GROUND, 240, 140);
-  groundBlock(1020, GROUND, lw - 1020, 140);
-
-  // Pit floor below the 6 spikes
-  groundBlock(425, GROUND + 64, 190, 80);
-
-  // Dense wildflowers across every grass edge and in the wildflower gap
-  wildflowers(40, GROUND - 4, 9);
-  wildflowers(625, GROUND - 4, 8);
-  wildflowers(865, GROUND + 18, 7);
-  wildflowers(1040, GROUND - 4, 10);
-
-  // Wooden arrow signpost on left starting platform
-  drawSign();
-
-  // 6 sharp stone spikes in the left pit
-  for (const s of spikes) drawSpike(s);
-
-  // Right-side gothic stone mausoleum with black doorway & glowing star
-  drawMausoleum(t);
-};
-
-function drawIslandGraveAndTulips(x0, y0, w0, t) {
-  const x = x0 - camX;
-  const y = y0 + Math.sin(t + x0) * 2.5;
-  // Weathered rounded gravestone in center of upper island
-  ctx.fillStyle = C.stone2;
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(x + 98, y - 58, 42, 58, [20, 20, 2, 2]);
-  ctx.fill();
-  ctx.stroke();
-  // Stepped stone plinth
-  ctx.fillStyle = C.stone;
-  ctx.beginPath();
-  ctx.roundRect(x + 90, y - 12, 58, 12, 3);
-  ctx.fill();
-  ctx.stroke();
-  // Etched cross on gravestone
-  ctx.beginPath();
-  ctx.moveTo(x + 119, y - 44);
-  ctx.lineTo(x + 119, y - 28);
-  ctx.moveTo(x + 113, y - 38);
-  ctx.lineTo(x + 125, y - 38);
-  ctx.stroke();
-
-  // Tall tulips flanking the gravestone (yellow, coral-pink, red)
-  const tulips = [
-    [x + 36, -48, '#F2C14E'],
-    [x + 62, -38, '#E86F68'],
-    [x + 165, -46, '#F4978E'],
-    [x + 194, -44, '#E86F68']
-  ];
-  for (const [tx, th, col] of tulips) {
-    const sway = Math.sin(t * 2 + tx * 0.05) * 2;
-    ctx.strokeStyle = C.ink;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(tx, y);
-    ctx.quadraticCurveTo(tx + sway * 0.5, y + th * 0.5, tx + sway, y + th);
-    ctx.stroke();
-    // Leaf blades
-    ctx.fillStyle = C.grass;
-    ctx.beginPath();
-    ctx.ellipse(tx - 6, y - 14, 4, 11, -0.35, 0, TAU);
-    ctx.fill();
-    ctx.stroke();
-    // Tulip cup
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.ellipse(tx + sway, y + th - 6, 8, 11, 0, 0, TAU);
-    ctx.fill();
-    ctx.stroke();
-  }
-}
