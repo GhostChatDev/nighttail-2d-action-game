@@ -658,12 +658,15 @@ function render(){
 const skillButton=document.querySelector('[data-action=skill]'),ultButton=document.querySelector('[data-action=ult]');let shownSkill=-1,shownUlt=-1;
 // Mirrors skill cooldown and ultimate charge onto the touch buttons (only touching the DOM when the value changes).
 function syncButtons(){if(game.state!=='play'||!player)return;const s=activeSkill(),a=Math.round((player.skillCD>0?player.skillCD/player.skillMax:player.en<s.en?1:0)*50)/50,b=Math.round((1-game.ult/100)*50)/50;if(a!==shownSkill){shownSkill=a;skillButton.style.setProperty('--cd',a)}if(b!==shownUlt){shownUlt=b;ultButton.style.setProperty('--cd',b);ultButton.classList.toggle('ready',b===0)}}
-let lastFrame=0,accumulator=0;
+let lastFrame=0,accumulator=0,inputPolledThisFrame=false;
 function frame(now){const elapsed=lastFrame?Math.min((now-lastFrame)/1000,.1):0;lastFrame=now;accumulator+=elapsed;
+ if(game.state!=='play')pollInput();else inputPolledThisFrame=false;
  // Adaptive quality: if the device cannot hold ~40 fps, render at a lower internal resolution.
  if(game.state==='play'){slowFrames=elapsed>1/40?slowFrames+1:Math.max(0,slowFrames-2);if(slowFrames>90&&maxScale>1){maxScale-=.5;slowFrames=0}}
  // Fixed 120 Hz simulation prevents refresh-rate-dependent movement and collision tunneling.
- let steps=0;while(accumulator>=1/120&&steps<12){if(game.state==='play')pollInput();update(1/120);game.shake=Math.max(0,game.shake-25/120);game.flash=Math.max(0,game.flash-1/120);game.hurt=Math.max(0,game.hurt-1.4/120);accumulator-=1/120;tick++;steps++}
+ // pollInput runs every frame (even in menus) so controller D-pad/face buttons always navigate; inside
+ // play it must not run twice per tick, so the loop consumes one buffered poll per simulation step.
+ let steps=0;while(accumulator>=1/120&&steps<12){if(game.state==='play'){if(!inputPolledThisFrame){pollInput();inputPolledThisFrame=true}}update(1/120);game.shake=Math.max(0,game.shake-25/120);game.flash=Math.max(0,game.flash-1/120);game.hurt=Math.max(0,game.hurt-1.4/120);accumulator-=1/120;tick++;steps++}
  audio.update();render();syncButtons();requestAnimationFrame(frame);
 }
 addEventListener('pagehide',()=>{resetInput();persist()});addEventListener('resize',updateControls);
