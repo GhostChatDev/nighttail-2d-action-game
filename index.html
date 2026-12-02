@@ -502,15 +502,15 @@ function robot(e,boss=false){
 
 // ---- Backgrounds: painted once per stage into cached parallax layers ----
 const THEMES=[
-{sky:['#10173a','#3b2f7a'],mid:'crystals',glow:'#a776ff',orb:'moon',motes:'dust'},
-{sky:['#0b1e33','#1f5a5e'],mid:'trees',glow:'#6fe6ff',falls:true,vines:true,orb:'moon',motes:'firefly'},
-{sky:['#0a1f44','#1c6a8c'],mid:'pillars',glow:'#66d9f2',falls:true,vines:true,motes:'rain'},
-{sky:['#1d0f1c','#8a3524'],mid:'chimneys',glow:'#ff975d',motes:'ember'},
-{sky:['#2a4f8f','#9cc7ee'],mid:'clouds',glow:'#ffffff',orb:'sun'},
-{sky:['#150d2a','#40285e'],mid:'arches',glow:'#f0c27a',orb:'moon',motes:'dust'},
-{sky:['#1b1a2b','#514a6e'],mid:'pylons',glow:'#f6d976',motes:'rain'},
-{sky:['#0c2434','#237058'],mid:'trees',glow:'#83edcb',falls:true,vines:true,motes:'firefly'},
-{sky:['#2b1838','#f09a52'],mid:'pillars',glow:'#ffcd83',orb:'sun',motes:'ember'}];
+{sky:['#F4EFE3','#EAE2D0'],mid:'trees',glow:'#F2C14E',falls:true,vines:true,orb:'sun',motes:'leaf'},
+{sky:['#EFE8D8','#DFD6C2'],mid:'trees',glow:'#E5C778',falls:true,vines:true,orb:'moon',motes:'dust'},
+{sky:['#F2EDE0','#E3DCCB'],mid:'arches',glow:'#F0C27A',orb:'moon',motes:'rain'},
+{sky:['#EDE5D2','#D8CFBB'],mid:'crystals',glow:'#C490D1',orb:'moon',motes:'dust'},
+{sky:['#F6F1E6','#EAE2D0'],mid:'clouds',glow:'#FFFFFF',orb:'sun'},
+{sky:['#EDE6D4','#DCD2BE'],mid:'arches',glow:'#E8B96A',orb:'moon',motes:'dust'},
+{sky:['#F0EADD','#E0D8C6'],mid:'pillars',glow:'#D9C9A2',motes:'rain'},
+{sky:['#EDE7DA','#DED6C3'],mid:'trees',glow:'#C490D1',falls:true,vines:true,motes:'leaf'},
+{sky:['#F4EEE1','#E9E1CF'],mid:'pillars',glow:'#F2C14E',orb:'sun',motes:'ember'}];
 function makeLayer(w,draw){const c=document.createElement('canvas'),k=SCALE,main=ctx;c.width=Math.round(w*k);c.height=Math.round(H*k);ctx=c.getContext('2d');ctx.scale(k,k);try{draw()}finally{ctx=main}c.logical=w;return c}
 function ridge(w,base,amp,step,color,rng){const n=Math.round(w/step),hs=[];for(let i=0;i<n;i++)hs.push(base-rng()*amp);ctx.beginPath();ctx.moveTo(0,H);for(let i=0;i<=n;i++)ctx.lineTo(i*step,hs[i%n]);ctx.lineTo(w,H);ctx.closePath();ctx.fillStyle=color;ctx.fill();return hs}
 function buildLayers(n){
@@ -617,95 +617,8 @@ function frame(now){const elapsed=lastFrame?Math.min((now-lastFrame)/1000,.1):0;
 addEventListener('pagehide',()=>{resetInput();persist()});addEventListener('resize',updateControls);
 menu();requestAnimationFrame(frame);
 </script>
-</body>
-</html>
-,mx+30,my,mx+30,my-140,mx,my-180,mx-30,my-140],'#B8B2A6',1.6);
- poly([mx-14,my-92,mx+14,my-92,mx+14,my-40,mx,my-64,mx-14,my-40],'#0A0B0D',1.4);
- circ(mx,my-70,2.4,'#F5F3EC',0);
- rr(mx-78,my-18,30,18,3,'#B8B2A6',1.4);rr(mx+48,my-18,30,18,3,'#B8B2A6',1.4);
- for(const c of [[mx-84,my-8],[mx+84,my-8]]){poly([c[0],c[1]-10,c[0]+6,c[1]-4,c[0]+4,c[1],c[0],c[1]-2,c[0]-4,c[1],c[0]-6,c[1]-4],'#F5F3EC',.9)}
- // ground platforms (moss cap + dark earth)
- for(const f of platforms){
-  rr(f.x,f.y,f.w,26,4,'#23201B',1.6);
-  rr(f.x-3,f.y-6,f.w+6,10,5,'#7CA142',1.4);
-  rect(f.x+4,f.y-4,f.w-8,3,'#96B856');
-  ctx.strokeStyle='#141612';ctx.lineWidth=.7;
-  for(let i=1;i<Math.floor(f.w/46);i++){ctx.beginPath();ctx.moveTo(f.x+i*46,f.y+6);ctx.lineTo(f.x+i*46-6,f.y+22);ctx.stroke()}
-  for(let i=0;i<Math.floor(f.w/56);i++)drawWildflower(f.x+22+i*56+((i*7)%13),f.y,'#E86B6F');
- }
- // spike pit
- for(const s of spikes)poly([s.x,s.y,s.x+8,s.y-24,s.x+16,s.y+0,s.x+8,s.y].map((v,i)=>i%2?v+s.y-v:v),'#C5C9C6',1.4);
- // draw moving scene bits via scenery.js (background stairs, floating island, signpost)
- window.drawScenery(ctx,W,H,GROUND,cam.x,t,helpers);
- // coins, crystals, flowers
- coins.forEach((c,i)=>{if(!c.got)drawCoin(c,i)});
- crystals.forEach(drawCrystal);
- flowers.forEach(f=>drawWildflower(f.x,f.y+8,'#F5F3EC'));
- // creatures
- drawToad();drawGhost();
- // foreground vignette bushes + trunks
- poly([0,H,140,H,140,GROUND-40,90,GROUND-70,40,GROUND-30,0,GROUND+10],'#0D110E',0);
- poly([W,H,W-150,H,W-150,GROUND-40,W-90,GROUND-80,W-40,GROUND-30,W,GROUND+10],'#0D110E',0);
- for(let i=0;i<12;i++){const x=i*(W/11);circ(x,H-16+((i%3)*6),34+((i*13)%22),'#0D110E',0)}
- // heroine on top
- drawHeroine();
-}
-function render(){
- ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
- drawStage();
- drawHUD();
- if(dead)over();
- if(done)won();
-}
-function over(){ctx.fillStyle='rgba(13,17,14,.75)';ctx.fillRect(0,H/2-70,W,140);label('THE GRAVE KEEPS YOU',W/2,H/2-8,'#F5F3EC',30,'center');label('press R to try again',W/2,H/2+26,'#B8C4A8',14,'center')}
-function won(){ctx.fillStyle='rgba(13,17,14,.75)';ctx.fillRect(0,H/2-70,W,140);label('LEVEL '+save.level+' CLEARED',W/2,H/2-8,'#F2C14E',30,'center');label('press R for the next night',W/2,H/2+26,'#F5F3EC',14,'center')}
-function fit(){const s=document.getElementById('stage');cv.width=s.clientWidth*2;cv.height=s.clientHeight*2}
-addEventListener('resize',fit);fit();
-let last=performance.now();
-function frame(now){
- const dt=Math.min((now-last)/1000,.05);last=now;
- update(dt);render();requestAnimationFrame(frame);
-}
-// start on first interaction (audio-free game)
-requestAnimationFrame(frame);
-})();
-</script>
-</body>
-</html>();ctx.font='bold 20px "Trebuchet MS",sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#141612';ctx.textAlign='left';ctx.strokeText('× '+save.coins,54,96);ctx.fillStyle='#fff';ctx.fillText('× '+save.coins,54,96);ctx.restore();
- const slots=[['flower',save.flowers,'1'],['crystal',save.crystals,'2']];
- slots.forEach((s,i)=>{
-  const x=W-124+i*56,y=20;
-  rr(x,y,48,48,8,'#14181acc',1);
-  ctx.save();ctx.strokeStyle='#E8E4D9';ctx.lineWidth=2;rr(x+2,y+2,44,44,6,null,0);ctx.restore();
-  ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,44,44);ctx.clip();drawSlotIcon(s[0],x+24,y+26,2);ctx.restore();
-  label('x'+s[1],x+44,y+46,'#F5F3EC',12,'right');
-  rr(x+17,y+42,14,12,4,'#F5F3EC',1);label(s[2],x+24,y+51,'#141612',10,'center');
- });
-}
-function banner(txt,sub,col){
- ctx.fillStyle='rgba(13,17,14,.78)';ctx.fillRect(0,H/2-76,W,152);
- label(txt,W/2,H/2-10,col,32,'center');
- label(sub,W/2,H/2+30,'#F5F3EC',15,'center');
-}
-function render(){
- ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
- ctx.clearRect(0,0,W,H);
- drawStage();
- drawHUD();
- if(state.mode==='dead')banner('THE GRAVE KEEPS YOU','press R (or tap) to try again','#E86F68');
- if(state.mode==='won')banner('NIGHT '+(save.level-1)+' CLEARED','press R (or tap) for the next night','#F2C14E');
-}
-cv.addEventListener('pointerdown',()=>{if(state.mode!=='play')restart()});
-function fit(){const s=document.getElementById('stage');cv.width=s.clientWidth*Math.min(2,devicePixelRatio||1)*1;cv.height=s.clientHeight*Math.min(2,devicePixelRatio||1)}
-addEventListener('resize',fit);fit();
-if('ontouchstart' in window)document.body.className='touch';
-let last=performance.now();
-function frame(now){
- const dt=Math.min((now-last)/1000,.05);last=now;
- update(dt);render();requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-})();
-</script>
+<script src="src/scenery.js"></script>
+<script src="src/actors.js"></script>
+<script src="src/game.js"></script>
 </body>
 </html>
