@@ -250,7 +250,7 @@ function debris(e,count,colors){for(let i=0;i<count;i++)effects.push({part:true,
 function dust(x,y,count=4){for(let i=0;i<count;i++)effects.push({dust:true,x:x+(Math.random()-.5)*10,y,vx:(Math.random()-.5)*50,vy:-10-Math.random()*20,life:.35,max:.35})}function text(x,y,value,color='#ffe06a'){floating.push({x,y,value,color,life:.8})}
 function hurtPlayer(amount){if(!player||player.dead||player.inv>0||game.state!=='play')return;if(player.shield>0){absorbHit();return}gainUlt(6);const damage=Math.max(1,Math.round(amount*diff().damage));player.hp=Math.max(0,player.hp-damage);player.inv=.85;player.vx=-player.face*90;player.recoil=1;game.shake=5;game.hurt=.45;audio.fx('hit');text(player.x,player.y-8,'−'+damage,'#ff8a94');if(player.hp<=0)die()}
 function die(){if(player.dead)return;player.dead=true;player.deathTime=1.5;player.rag={x:player.x,y:player.y,vx:-player.face*85,vy:-210,rot:0,vr:-player.face*11,rest:false};save.deaths++;game.retries--;persist();burst(player.x+9,player.y+15,'#73efff',10);audio.fx('death')}
-function dropBananas(x,y,value){loot.push({x,y,w:10,h:10,v:value,vy:-90,ground:false})}function damageEnemy(e,damage){if(e.dead)return;gainUlt(damage*.6);e.hp-=damage;e.hit=.1;text(e.x,e.y-5,damage);impactBurst(e,e.type==='roller'?'#ff9a72':'#ffd48a');audio.fx('hit');game.freeze=Math.max(game.freeze,damage>=20?.045:.025);game.shake=Math.max(game.shake,damage>=20?3.2:1.8);if(e.hp<=0){e.dead=true;save.kills++;game.kills++;dropBananas(e.x,e.y,e.type==='gorilla'?6:e.type==='turret'?5:3);burst(e.x+10,e.y+10,'#f6b06d',8);debris(e,6,['#7d8ca3','#39465a','#8fa3c7','#ff4d4d']);ring(e.x+e.w/2,e.y+e.h/2,'#ffd27a',170,.28,3);game.shake=Math.max(game.shake,2.5);persist()}}
+function dropBananas(x,y,value){loot.push({x,y,w:10,h:10,v:value,vy:-90,ground:false})}function damageEnemy(e,damage){if(e.dead)return;gainUlt(damage*.6);e.hp-=damage;e.hit=.1;text(e.x,e.y-5,damage);sparks(e.x+e.w/2,e.y+e.h/2,'#fff2b0');audio.fx('hit');if(e.hp<=0){e.dead=true;save.kills++;game.kills++;dropBananas(e.x,e.y,e.type==='gorilla'?6:e.type==='turret'?5:3);burst(e.x+10,e.y+10,'#f6b06d',8);debris(e,6,['#7d8ca3','#39465a','#8fa3c7','#ff4d4d']);ring(e.x+e.w/2,e.y+e.h/2,'#ffd27a',170,.28,3);game.shake=Math.max(game.shake,2.5);persist()}}
 // ---- Active skills and the ultimate ----
 function gainUlt(v){if(game.ultLock&&!player?.storm&&!shots.some(b=>b.bat))game.ultLock=false;if(!game.ultLock)game.ult=Math.min(100,game.ult+v)}
 function ring(x,y,color,speed=220,life=.4,width=3){effects.push({ring:true,x,y,r:6,vr:speed,life,max:life,color,width})}
@@ -407,11 +407,6 @@ const LOOKS={
 kip:{fur:'#8a5a3c',face:'#ecc096',suit:'#2c4d66',trim:'#3fe0d0',mask:'#1c7f86',scarf:'#3fe0d0',blade:'#8ffcf0',boot:'#15212e'},
 bat:{fur:'#54446c',face:'#dcb9a6',suit:'#2c2444',trim:'#ffd23f',mask:'#17131f',scarf:'#6a4fb8',blade:'#cfa8ff',boot:'#110e1a',ears:true,wings:true},
 hood:{fur:'#7a5236',face:'#e2b48a',suit:'#2f5f3e',trim:'#ffcf6a',mask:'#1d3a28',scarf:'#e0483c',blade:'#b9ffcf',boot:'#17261b',hood:true}};
-function impactBurst(e,color='#ffd48a'){
- const x=e.x+e.w/2,y=e.y+Math.min(e.h*.55,18);
- ring(x,y,color,170,.22,2);
- for(let i=0;i<7;i++){const a=i*TAU/7+.2;effects.push({spark:true,x,y,vx:Math.cos(a)*(45+i*8),vy:Math.sin(a)*(45+i*8),life:.2,max:.2,color})}
-}
 // Crisp, pose-driven stickman sprites. They use the existing logical-pixel renderer:
 // no imported illustration, no stretched key art, and no new asset dependencies.
 function stickLimb(points,color,width=2){
@@ -420,7 +415,7 @@ function stickLimb(points,color,width=2){
  ctx.strokeStyle=OUT;ctx.lineWidth=width+1.4;ctx.stroke();ctx.strokeStyle=whiteout?'#fff':color;ctx.lineWidth=width;ctx.stroke();
 }
 function stickFighter(p,L,enemy=false){
- const t=tick/120,air=!p.ground,run=p.ground&&Math.abs(p.vx)>14,attack=p.attack>0||p.state==='act'||p.state==='tell',dash=p.dash>0;
+ const t=tick/120,air=!p.ground,run=p.ground&&Math.abs(p.vx)>14,attack=p.attack>0,dash=p.dash>0;
  const stride=run?Math.sin(t*19)*4:0,bob=run?Math.abs(Math.sin(t*19))*.6:Math.sin(t*4)*.35;
  let hip=[0,-10+bob],shoulder=[0,-19+bob],frontK=[3+stride,-5],frontF=[4+stride,0],backK=[-3-stride,-5],backF=[-4-stride,0];
  let frontH=[5,-15],backH=[-5,-15],head=[1,-25+bob];
@@ -519,12 +514,7 @@ function drawPortrait(target,key){const main=ctx,k=target.width/48;try{ctx=targe
 // ---- Robots ----
 function robot(e,boss=false){
  const st=stages[game.stage-1]||stages[0],kind=boss?st.kind:e.type,t=tick/120,k=boss?1.75:1,accent=boss?st.color:'#8fa3c7',steel='#7d8ca3',dark='#39465a',eye=e.tell>0&&tick%14<7?'#ffffff':'#ff4d4d';
- whiteout=e.hit>0;
- if(!boss&&kind==='roller'){
-  ctx.save();ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));ctx.scale(e.face||1,1);stickFighter(e,{suit:'#4b2b38',trim:'#ff765f',boot:'#19151d'},true);ctx.restore();whiteout=false;
-  if(e.tell>0)label('!',e.x+e.w/2,e.y-9,'#ffe27e',12,'center');if(e.hp<e.maxHp)pill(e.x+e.w/2-11,e.y-7,22,3.4,e.hp,e.maxHp,'#ff765f');return;
- }
- ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale((e.face||1)*k,k);ctx.rotate(-(e.hit||0)*2.6+clamp((e.vx||0)*(e.face||1)/420,-.18,.18));if(e.hit>0)ctx.scale(1+e.hit,1-e.hit*.8);
+ whiteout=e.hit>0;ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale((e.face||1)*k,k);ctx.rotate(-(e.hit||0)*2.6+clamp((e.vx||0)*(e.face||1)/420,-.18,.18));if(e.hit>0)ctx.scale(1+e.hit,1-e.hit*.8);
  if(kind==='wasp'||kind==='drone'){const hover=Math.sin(t*5+e.x)*1.2,flap=Math.sin(t*60)*.5;ctx.translate(0,hover-(kind==='drone'?12:9));
   if(kind==='wasp'){for(const side of [-1,1]){ctx.save();ctx.translate(-1,-4);ctx.rotate(side*(.5+flap*.5)-1.2);ctx.globalAlpha=.55;oval(0,-7,3,8,'#c9f3ff',.6);ctx.restore()}
    poly([-13,1,-8,-1,-8,3],steel,.8);oval(-5,0,5.5,4,'#f0c23a',1);rect(-7,-3.6,1.6,7.2,OUT);rect(-4,-3.9,1.6,7.8,OUT);circ(2.5,-1,4.4,dark,1);circ(7.5,-.5,3.6,accent,1);circ(8.6,-1,1.5,eye,0);limb([2,3,3,6],1,dark);limb([5,3,7,6],1,dark)}
