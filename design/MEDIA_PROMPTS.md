@@ -55,3 +55,12 @@ The same monkey courier character as the reference: same dark blue hooded scarf,
 ```text
 The same monkey courier character as the reference: same dark blue hooded scarf, brown fur, long curled tail, glowing cyan short sword, same proportions and colors. Now lunging forward in a horizontal sword slash, sword arm fully extended forward at chest height, front foot planted. Side view facing right, full body, centered. Clean 2D game sprite art with crisp dark outlines. On a flat pure magenta #FF00FF background. No slash trail, no shadow, no text, no border, no other objects.
 ```
+
+## nighttail/art/guard-bow.jpg
+- Picture made 2026-12-03 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/guard-spear.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+A second kind of masked castle guard in the same style as the reference: dark grey-blue chain armour (#2c3550), a blank pale porcelain mask with two thin eye slits, a hood, holding a heavy crossbow aimed forward. Side view facing left, full body, centered. Clean 2D game sprite art with crisp dark outlines, cool cyan rim light. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
+```
