@@ -28,3 +28,12 @@ One small agile monkey courier hero, the same character as the hero in the refer
 ```text
 The same monkey courier character as the reference: same dark blue hooded scarf, brown fur, long curled tail, glowing cyan short sword, same proportions and colors. Now sprinting forward in a mid-stride running pose, leaning forward, scarf and tail streaming behind. Side view facing right, full body, centered. Clean 2D game sprite art with crisp dark outlines. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
 ```
+
+## nighttail/art/guard-spear.jpg
+- Picture made 2026-12-03 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/reference.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+One masked castle guard in dark purple plate armour (#3a2466 with #7d4dff highlights), a blank pale porcelain mask with no mouth, a tattered crimson tabard, holding a long spear pointed forward in a guard stance. Side view facing left, full body, centered. Clean 2D game sprite art with crisp dark outlines, cool cyan rim light. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
+```
