@@ -64,3 +64,12 @@ The same monkey courier character as the reference: same dark blue hooded scarf,
 ```text
 A second kind of masked castle guard in the same style as the reference: dark grey-blue chain armour (#2c3550), a blank pale porcelain mask with two thin eye slits, a hood, holding a heavy crossbow aimed forward. Side view facing left, full body, centered. Clean 2D game sprite art with crisp dark outlines, cool cyan rim light. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
 ```
+
+## nighttail/art/boss.jpg
+- Picture made 2026-12-03 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/reference.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+The Bell Regent, an original tall gaunt armoured lord boss: a cracked brass crown fused to a hollow bell-shaped helmet with a dim cyan glow inside, a long tattered violet cloak (#4a2a7a), brass and black armour, holding a huge two-handed greatsword in front of him. Side view facing left, full body, centered, imposing. Clean 2D game sprite art with crisp dark outlines, cyan rim light #6ff2ff. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
+```
