@@ -248,7 +248,7 @@ function burst(x,y,color,count=9){if(effects.length>220)return;for(let i=0;i<cou
 function sparks(x,y,color,count=6){if(effects.length>220)return;for(let i=0;i<count;i++){const a=Math.random()*6.28,v=90+Math.random()*130;effects.push({spark:true,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.22,max:.22,color})}}
 function debris(e,count,colors){for(let i=0;i<count;i++)effects.push({part:true,x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*260,vy:-90-Math.random()*190,rot:Math.random()*6,vr:(Math.random()-.5)*26,w:3+Math.random()*(e.w/4),h:2.5+Math.random()*4,color:colors[i%colors.length],life:1.3,max:1.3})}
 function dust(x,y,count=4){for(let i=0;i<count;i++)effects.push({dust:true,x:x+(Math.random()-.5)*10,y,vx:(Math.random()-.5)*50,vy:-10-Math.random()*20,life:.35,max:.35})}function text(x,y,value,color='#ffe06a'){floating.push({x,y,value,color,life:.8})}
-function hurtPlayer(amount){if(!player||player.dead||player.inv>0||game.state!=='play')return;if(player.shield>0){absorbHit();return}gainUlt(6);const damage=Math.max(1,Math.round(amount*diff().damage));player.hp=Math.max(0,player.hp-damage);player.inv=.85;player.vx=-player.face*90;player.recoil=1;game.shake=5;game.hurt=.45;audio.fx('hit');text(player.x,player.y-8,'−'+damage,'#ff8a94');if(player.hp<=0)die()}
+function hurtPlayer(amount){if(!player||player.dead||player.inv>0||game.state!=='play')return;if(player.shield>0){absorbHit();return}gainUlt(6);const damage=Math.max(1,Math.round(amount*diff().damage));player.hp=Math.max(0,player.hp-damage);player.inv=.85;player.hit=.14;player.vx=-player.face*90;player.recoil=1;game.shake=5;game.hurt=.45;audio.fx('hit');text(player.x,player.y-8,'−'+damage,'#ff8a94');if(player.hp<=0)die()}
 function die(){if(player.dead)return;player.dead=true;player.deathTime=1.5;player.rag={x:player.x,y:player.y,vx:-player.face*85,vy:-210,rot:0,vr:-player.face*11,rest:false};save.deaths++;game.retries--;persist();burst(player.x+9,player.y+15,'#73efff',10);audio.fx('death')}
 function dropBananas(x,y,value){loot.push({x,y,w:10,h:10,v:value,vy:-90,ground:false})}function damageEnemy(e,damage){if(e.dead)return;gainUlt(damage*.6);e.hp-=damage;e.hit=.1;text(e.x,e.y-5,damage);sparks(e.x+e.w/2,e.y+e.h/2,'#fff2b0');audio.fx('hit');if(e.hp<=0){e.dead=true;save.kills++;game.kills++;dropBananas(e.x,e.y,e.type==='gorilla'?6:e.type==='turret'?5:3);burst(e.x+10,e.y+10,'#f6b06d',8);debris(e,6,['#7d8ca3','#39465a','#8fa3c7','#ff4d4d']);ring(e.x+e.w/2,e.y+e.h/2,'#ffd27a',170,.28,3);game.shake=Math.max(game.shake,2.5);persist()}}
 // ---- Active skills and the ultimate ----
@@ -407,35 +407,6 @@ const LOOKS={
 kip:{fur:'#8a5a3c',face:'#ecc096',suit:'#2c4d66',trim:'#3fe0d0',mask:'#1c7f86',scarf:'#3fe0d0',blade:'#8ffcf0',boot:'#15212e'},
 bat:{fur:'#54446c',face:'#dcb9a6',suit:'#2c2444',trim:'#ffd23f',mask:'#17131f',scarf:'#6a4fb8',blade:'#cfa8ff',boot:'#110e1a',ears:true,wings:true},
 hood:{fur:'#7a5236',face:'#e2b48a',suit:'#2f5f3e',trim:'#ffcf6a',mask:'#1d3a28',scarf:'#e0483c',blade:'#b9ffcf',boot:'#17261b',hood:true}};
-// Crisp, pose-driven stickman sprites. They use the existing logical-pixel renderer:
-// no imported illustration, no stretched key art, and no new asset dependencies.
-function stickLimb(points,color,width=2){
- ctx.lineCap='butt';ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(Math.round(points[0]),Math.round(points[1]));
- for(let i=2;i<points.length;i+=2)ctx.lineTo(Math.round(points[i]),Math.round(points[i+1]));
- ctx.strokeStyle=OUT;ctx.lineWidth=width+1.4;ctx.stroke();ctx.strokeStyle=whiteout?'#fff':color;ctx.lineWidth=width;ctx.stroke();
-}
-function stickFighter(p,L,enemy=false){
- const t=tick/120,air=!p.ground,run=p.ground&&Math.abs(p.vx)>14,attack=p.attack>0,dash=p.dash>0;
- const stride=run?Math.sin(t*19)*4:0,bob=run?Math.abs(Math.sin(t*19))*.6:Math.sin(t*4)*.35;
- let hip=[0,-10+bob],shoulder=[0,-19+bob],frontK=[3+stride,-5],frontF=[4+stride,0],backK=[-3-stride,-5],backF=[-4-stride,0];
- let frontH=[5,-15],backH=[-5,-15],head=[1,-25+bob];
- if(air){frontK=[4,-7];frontF=[2,-3];backK=[-3,-7];backF=[-5,-3];frontH=[6,-23];backH=[-6,-18]}
- if(attack){const swing=1-p.attack/(p.combo===3?.27:.19);frontH=[10,-18-swing*4];backH=[-4,-13];frontK=[4,-5];frontF=[5,0]}
- if(dash){frontH=[10,-20];backH=[-8,-14];frontK=[5,-6];frontF=[6,-2];backK=[-5,-5];backF=[-7,0];shoulder=[2,-18];head=[4,-24]}
- const body=enemy?'#4b2b38':L.suit,accent=enemy?'#ff765f':L.trim;
- // Blocky outer keylines and square joints keep both fighters readable on a phone.
- stickLimb([hip,backK,backF],body,2.2);stickLimb([hip,frontK,frontF],body,2.4);
- rect(Math.round(backF[0]-2),-1,4,2,whiteout?'#fff':L.boot);rect(Math.round(frontF[0]-2),-1,4,2,whiteout?'#fff':L.boot);
- stickLimb([hip,shoulder],body,3.2);stickLimb([shoulder,[-4,-16],backH],body,2);
- stickLimb([shoulder,[4,-16],frontH],body,2.2);
- // Kip: ivory body, black mask, amber sash. Rival: oxblood body and ember-orange eyes.
- rect(-2,-19,4,7,whiteout?'#fff':body);rect(-2,-14,4,2,whiteout?'#fff':accent);
- rect(head[0]-3,head[1]-3,6,6,whiteout?'#fff':enemy?'#33252e':'#eee9db');
- rect(head[0]-1,head[1]-1,5,2,whiteout?'#fff':enemy?'#ff765f':'#10151c');
- if(!enemy){rect(head[0]+2,head[1]-1,1,1,'#a5fff3');rect(-5,-13,3,2,'#efad38');rect(-8,-12,4,2,'#efad38')}
- else{rect(head[0]+3,head[1]-1,1,1,'#fff1bf');rect(-3,-21,5,2,'#a94442')}
- circ(frontH[0],frontH[1],1.25,whiteout?'#fff':body,.7);circ(backH[0],backH[1],1.1,whiteout?'#fff':body,.7);
-}
 // Head centred on (0,0); also used for the HUD portrait.
 function drawHead(L){
  if(L.hood){ctx.beginPath();ctx.moveTo(-7.5,3.5);ctx.quadraticCurveTo(-9.5,-8.5,1,-8.5);ctx.quadraticCurveTo(8.5,-8,7.5,1);ctx.quadraticCurveTo(0,-3,-4,5.5);ctx.closePath();blob(L.mask,1);poly([-6,-6,-12,-9,-8,-2],L.mask,1)}
@@ -450,13 +421,9 @@ function drawHead(L){
  if(L.hood){ctx.beginPath();ctx.moveTo(-6.2,2);ctx.quadraticCurveTo(-7,-7.4,1,-7.4);ctx.quadraticCurveTo(7,-7,6.4,-2.2);ctx.quadraticCurveTo(1,-5.6,-3,-2.4);ctx.closePath();blob(L.mask,.8)}
 }
 function drawRunner(p,ghost=false){
- const rag=p.dead?p.rag:null;if(p.dead&&!rag)return;const L=LOOKS[p.look||save.hero]||LOOKS.kip,t=tick/120,alpha=ctx.globalAlpha;
- if(L.stick&&!rag){
-  if(!ghost&&p.inv>0&&Math.floor(tick/7)%2)ctx.globalAlpha=alpha*.45;
-  ctx.save();ctx.translate(Math.round(p.x+p.w/2),Math.round(p.y+p.h));ctx.scale(p.face||1,1);stickFighter(p,L);ctx.restore();ctx.globalAlpha=alpha;
-  if(p.shield>0){ctx.strokeStyle=p.shield>1?'#8fe9ff':'#ffd27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x+p.w/2,p.y+15,23,0,TAU);ctx.stroke()}
-  return;
- }
+ const rag=p.dead?p.rag:null;if(p.dead&&!rag)return;
+ if(!rag){stickFighter(p,LOOKS[p.look||save.hero]||LOOKS.kip,false);return;}
+ const L=LOOKS[p.look||save.hero]||LOOKS.kip,t=tick/120,alpha=ctx.globalAlpha;
  if(!ghost&&!rag&&p.inv>0&&!p.storm&&!(p.spin>0)&&!(p.dash>0)&&Math.floor(tick/7)%2)ctx.globalAlpha=alpha*.4;
  const air=!p.ground,dash=p.dash>0,run=p.ground&&Math.abs(p.vx)>14,cyc=t*14,s=Math.sin(cyc),c=Math.cos(cyc),speed=Math.min(1,Math.abs(p.vx)/120);
  // Pose: knees/feet relative to the hip (0,-11); hands relative to the shoulder (0,-20).
@@ -519,10 +486,7 @@ function robot(e,boss=false){
   if(kind==='wasp'){for(const side of [-1,1]){ctx.save();ctx.translate(-1,-4);ctx.rotate(side*(.5+flap*.5)-1.2);ctx.globalAlpha=.55;oval(0,-7,3,8,'#c9f3ff',.6);ctx.restore()}
    poly([-13,1,-8,-1,-8,3],steel,.8);oval(-5,0,5.5,4,'#f0c23a',1);rect(-7,-3.6,1.6,7.2,OUT);rect(-4,-3.9,1.6,7.8,OUT);circ(2.5,-1,4.4,dark,1);circ(7.5,-.5,3.6,accent,1);circ(8.6,-1,1.5,eye,0);limb([2,3,3,6],1,dark);limb([5,3,7,6],1,dark)}
   else{glow(0,9,5,'#6fe6ff',.35);poly([-22,2,-9,-3,-9,5],accent,1);poly([22,2,9,-3,9,5],accent,1);oval(0,1,13,7,dark,1);oval(0,-2,9,5,accent,1);oval(0,-4,5,3,'#bfefff',.8);rr(-4,5,8,4,1.5,steel,.8);circ(6,2,1.8,eye,0);circ(-6,2,1.8,eye,0)}}
- else if(kind==='gorilla'){const b=Math.sin(t*3+e.x)*.6;
-  rr(-8,-9,6.5,9,2,dark,1);rr(2,-9,6.5,9,2,dark,1);oval(0,-17+b,11.5,10,steel,1);oval(1,-17+b,7,6.5,accent,.8);
-  limb([-10,-22+b,-13,-12,-12,-4],5,dark);limb([10,-22+b,13,-12,12,-4],5,steel);circ(-12,-3.5,3.8,steel,1);circ(12,-3.5,3.8,accent,1);
-  rr(-5,-32+b,11,9.5,4,dark,1);rr(-2.5,-28.6+b,8,3,1.5,'#141b28',.6);circ(.2,-27.2+b,1.1,eye,0);circ(3.6,-27.2+b,1.1,eye,0);rr(-1,-25+b,6,2.2,1,steel,.6)}
+ else if(kind==='gorilla'){stickFighter(e,LOOKS.kip,true);}
  else if(kind==='spider'){for(const side of [-1,1])for(let i=0;i<3;i++){const w=Math.sin(t*9+i*2+side)*1.5;limb([side*5,-12,side*(11+i*3),-19-i+w,side*(13+i*4),-1],1.8,dark)}oval(-4,-12,7.5,6.5,accent,1);oval(4,-11,6.5,5.5,dark,1);for(const [x,y] of [[5,-13],[7.5,-11],[3.5,-10]])circ(x,y,1.2,eye,0);poly([8,-8,11,-5,7,-6],steel,.7)}
  else if(kind==='turret'){poly([-10,0,-7,-8,7,-8,10,0],dark,1);rr(-7,-17,13,10,3,steel,1);const hot=e.cool<.35;rr(3,-15.5,11,5,1.5,hot?'#ffb08a':accent,1);if(hot)glow(14,-13,3,'#ff7a4d',.6);circ(-2,-12,2.2,eye,0);rect(-9,-1.5,18,1.5,'#6fe6ff')}
  else if(kind==='shield'){circ(-5,-3.5,3.5,dark,1);circ(5,-3.5,3.5,dark,1);rr(-8,-20,15,15,5,steel,1);circ(1,-13,2.6,eye,0);ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(4,-11,13,-1.1,1.1);ctx.lineWidth=3.2;ctx.strokeStyle='#7fe3ff';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.globalAlpha=1}
