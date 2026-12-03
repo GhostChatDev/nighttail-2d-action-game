@@ -404,9 +404,18 @@ function banana(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale
 
 // ---- Heroes ----
 const LOOKS={
-kip:{fur:'#8a5a3c',face:'#ecc096',suit:'#2c4d66',trim:'#3fe0d0',mask:'#1c7f86',scarf:'#3fe0d0',blade:'#8ffcf0',boot:'#15212e'},
+// The reference is key art, not an extractable sprite sheet. Kip's new fighter is drawn
+// in logical pixels so its silhouette stays crisp at the game's real render scale.
+kip:{fur:'#eee9db',face:'#eee9db',suit:'#d8d5ca',trim:'#55e0df',mask:'#10151c',scarf:'#efad38',blade:'#a5fff3',boot:'#111820',stick:true},
 bat:{fur:'#54446c',face:'#dcb9a6',suit:'#2c2444',trim:'#ffd23f',mask:'#17131f',scarf:'#6a4fb8',blade:'#cfa8ff',boot:'#110e1a',ears:true,wings:true},
 hood:{fur:'#7a5236',face:'#e2b48a',suit:'#2f5f3e',trim:'#ffcf6a',mask:'#1d3a28',scarf:'#e0483c',blade:'#b9ffcf',boot:'#17261b',hood:true}};
+// A tiny, original pixel-strike effect. The palette echoes the supplied key art without
+// copying any sprite pixels: warm amber impacts against cool cyan movement accents.
+function impactBurst(e,color='#ffd48a'){
+ const x=e.x+e.w/2,y=e.y+Math.min(e.h*.55,18);
+ ring(x,y,color,170,.22,2);
+ for(let i=0;i<7;i++){const a=i*TAU/7+.2;effects.push({x,y,vx:Math.cos(a)*(45+i*8),vy:Math.sin(a)*(45+i*8),life:.2,max:.2,color,size:i%2?2:3,kind:'square'})}
+}
 // Head centred on (0,0); also used for the HUD portrait.
 function drawHead(L){
  if(L.hood){ctx.beginPath();ctx.moveTo(-7.5,3.5);ctx.quadraticCurveTo(-9.5,-8.5,1,-8.5);ctx.quadraticCurveTo(8.5,-8,7.5,1);ctx.quadraticCurveTo(0,-3,-4,5.5);ctx.closePath();blob(L.mask,1);poly([-6,-6,-12,-9,-8,-2],L.mask,1)}
