@@ -250,7 +250,7 @@ function debris(e,count,colors){for(let i=0;i<count;i++)effects.push({part:true,
 function dust(x,y,count=4){for(let i=0;i<count;i++)effects.push({dust:true,x:x+(Math.random()-.5)*10,y,vx:(Math.random()-.5)*50,vy:-10-Math.random()*20,life:.35,max:.35})}function text(x,y,value,color='#ffe06a'){floating.push({x,y,value,color,life:.8})}
 function hurtPlayer(amount){if(!player||player.dead||player.inv>0||game.state!=='play')return;if(player.shield>0){absorbHit();return}gainUlt(6);const damage=Math.max(1,Math.round(amount*diff().damage));player.hp=Math.max(0,player.hp-damage);player.inv=.85;player.vx=-player.face*90;player.recoil=1;game.shake=5;game.hurt=.45;audio.fx('hit');text(player.x,player.y-8,'−'+damage,'#ff8a94');if(player.hp<=0)die()}
 function die(){if(player.dead)return;player.dead=true;player.deathTime=1.5;player.rag={x:player.x,y:player.y,vx:-player.face*85,vy:-210,rot:0,vr:-player.face*11,rest:false};save.deaths++;game.retries--;persist();burst(player.x+9,player.y+15,'#73efff',10);audio.fx('death')}
-function dropBananas(x,y,value){loot.push({x,y,w:10,h:10,v:value,vy:-90,ground:false})}function damageEnemy(e,damage){if(e.dead)return;gainUlt(damage*.6);e.hp-=damage;e.hit=.1;text(e.x,e.y-5,damage);sparks(e.x+e.w/2,e.y+e.h/2,'#fff2b0');audio.fx('hit');if(e.hp<=0){e.dead=true;save.kills++;game.kills++;dropBananas(e.x,e.y,e.type==='gorilla'?6:e.type==='turret'?5:3);burst(e.x+10,e.y+10,'#f6b06d',8);debris(e,6,['#7d8ca3','#39465a','#8fa3c7','#ff4d4d']);ring(e.x+e.w/2,e.y+e.h/2,'#ffd27a',170,.28,3);game.shake=Math.max(game.shake,2.5);persist()}}
+function dropBananas(x,y,value){loot.push({x,y,w:10,h:10,v:value,vy:-90,ground:false})}function damageEnemy(e,damage){if(e.dead)return;gainUlt(damage*.6);e.hp-=damage;e.hit=.1;text(e.x,e.y-5,damage);impactBurst(e,e.type==='roller'?'#ff9a72':'#ffd48a');audio.fx('hit');game.freeze=Math.max(game.freeze,damage>=20?.045:.025);game.shake=Math.max(game.shake,damage>=20?3.2:1.8);if(e.hp<=0){e.dead=true;save.kills++;game.kills++;dropBananas(e.x,e.y,e.type==='gorilla'?6:e.type==='turret'?5:3);burst(e.x+10,e.y+10,'#f6b06d',8);debris(e,6,['#7d8ca3','#39465a','#8fa3c7','#ff4d4d']);ring(e.x+e.w/2,e.y+e.h/2,'#ffd27a',170,.28,3);game.shake=Math.max(game.shake,2.5);persist()}}
 // ---- Active skills and the ultimate ----
 function gainUlt(v){if(game.ultLock&&!player?.storm&&!shots.some(b=>b.bat))game.ultLock=false;if(!game.ultLock)game.ult=Math.min(100,game.ult+v)}
 function ring(x,y,color,speed=220,life=.4,width=3){effects.push({ring:true,x,y,r:6,vr:speed,life,max:life,color,width})}
@@ -404,17 +404,42 @@ function banana(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale
 
 // ---- Heroes ----
 const LOOKS={
-// The reference is key art, not an extractable sprite sheet. Kip's new fighter is drawn
-// in logical pixels so its silhouette stays crisp at the game's real render scale.
-kip:{fur:'#eee9db',face:'#eee9db',suit:'#d8d5ca',trim:'#55e0df',mask:'#10151c',scarf:'#efad38',blade:'#a5fff3',boot:'#111820',stick:true},
+kip:{fur:'#8a5a3c',face:'#ecc096',suit:'#2c4d66',trim:'#3fe0d0',mask:'#1c7f86',scarf:'#3fe0d0',blade:'#8ffcf0',boot:'#15212e'},
 bat:{fur:'#54446c',face:'#dcb9a6',suit:'#2c2444',trim:'#ffd23f',mask:'#17131f',scarf:'#6a4fb8',blade:'#cfa8ff',boot:'#110e1a',ears:true,wings:true},
 hood:{fur:'#7a5236',face:'#e2b48a',suit:'#2f5f3e',trim:'#ffcf6a',mask:'#1d3a28',scarf:'#e0483c',blade:'#b9ffcf',boot:'#17261b',hood:true}};
-// A tiny, original pixel-strike effect. The palette echoes the supplied key art without
-// copying any sprite pixels: warm amber impacts against cool cyan movement accents.
 function impactBurst(e,color='#ffd48a'){
  const x=e.x+e.w/2,y=e.y+Math.min(e.h*.55,18);
  ring(x,y,color,170,.22,2);
- for(let i=0;i<7;i++){const a=i*TAU/7+.2;effects.push({x,y,vx:Math.cos(a)*(45+i*8),vy:Math.sin(a)*(45+i*8),life:.2,max:.2,color,size:i%2?2:3,kind:'square'})}
+ for(let i=0;i<7;i++){const a=i*TAU/7+.2;effects.push({spark:true,x,y,vx:Math.cos(a)*(45+i*8),vy:Math.sin(a)*(45+i*8),life:.2,max:.2,color})}
+}
+// Crisp, pose-driven stickman sprites. They use the existing logical-pixel renderer:
+// no imported illustration, no stretched key art, and no new asset dependencies.
+function stickLimb(points,color,width=2){
+ ctx.lineCap='butt';ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(Math.round(points[0]),Math.round(points[1]));
+ for(let i=2;i<points.length;i+=2)ctx.lineTo(Math.round(points[i]),Math.round(points[i+1]));
+ ctx.strokeStyle=OUT;ctx.lineWidth=width+1.4;ctx.stroke();ctx.strokeStyle=whiteout?'#fff':color;ctx.lineWidth=width;ctx.stroke();
+}
+function stickFighter(p,L,enemy=false){
+ const t=tick/120,air=!p.ground,run=p.ground&&Math.abs(p.vx)>14,attack=p.attack>0||p.state==='act'||p.state==='tell',dash=p.dash>0;
+ const stride=run?Math.sin(t*19)*4:0,bob=run?Math.abs(Math.sin(t*19))*.6:Math.sin(t*4)*.35;
+ let hip=[0,-10+bob],shoulder=[0,-19+bob],frontK=[3+stride,-5],frontF=[4+stride,0],backK=[-3-stride,-5],backF=[-4-stride,0];
+ let frontH=[5,-15],backH=[-5,-15],head=[1,-25+bob];
+ if(air){frontK=[4,-7];frontF=[2,-3];backK=[-3,-7];backF=[-5,-3];frontH=[6,-23];backH=[-6,-18]}
+ if(attack){const swing=1-p.attack/(p.combo===3?.27:.19);frontH=[10,-18-swing*4];backH=[-4,-13];frontK=[4,-5];frontF=[5,0]}
+ if(dash){frontH=[10,-20];backH=[-8,-14];frontK=[5,-6];frontF=[6,-2];backK=[-5,-5];backF=[-7,0];shoulder=[2,-18];head=[4,-24]}
+ const body=enemy?'#4b2b38':L.suit,accent=enemy?'#ff765f':L.trim;
+ // Blocky outer keylines and square joints keep both fighters readable on a phone.
+ stickLimb([hip,backK,backF],body,2.2);stickLimb([hip,frontK,frontF],body,2.4);
+ rect(Math.round(backF[0]-2),-1,4,2,whiteout?'#fff':L.boot);rect(Math.round(frontF[0]-2),-1,4,2,whiteout?'#fff':L.boot);
+ stickLimb([hip,shoulder],body,3.2);stickLimb([shoulder,[-4,-16],backH],body,2);
+ stickLimb([shoulder,[4,-16],frontH],body,2.2);
+ // Kip: ivory body, black mask, amber sash. Rival: oxblood body and ember-orange eyes.
+ rect(-2,-19,4,7,whiteout?'#fff':body);rect(-2,-14,4,2,whiteout?'#fff':accent);
+ rect(head[0]-3,head[1]-3,6,6,whiteout?'#fff':enemy?'#33252e':'#eee9db');
+ rect(head[0]-1,head[1]-1,5,2,whiteout?'#fff':enemy?'#ff765f':'#10151c');
+ if(!enemy){rect(head[0]+2,head[1]-1,1,1,'#a5fff3');rect(-5,-13,3,2,'#efad38');rect(-8,-12,4,2,'#efad38')}
+ else{rect(head[0]+3,head[1]-1,1,1,'#fff1bf');rect(-3,-21,5,2,'#a94442')}
+ circ(frontH[0],frontH[1],1.25,whiteout?'#fff':body,.7);circ(backH[0],backH[1],1.1,whiteout?'#fff':body,.7);
 }
 // Head centred on (0,0); also used for the HUD portrait.
 function drawHead(L){
@@ -431,6 +456,12 @@ function drawHead(L){
 }
 function drawRunner(p,ghost=false){
  const rag=p.dead?p.rag:null;if(p.dead&&!rag)return;const L=LOOKS[p.look||save.hero]||LOOKS.kip,t=tick/120,alpha=ctx.globalAlpha;
+ if(L.stick&&!rag){
+  if(!ghost&&p.inv>0&&Math.floor(tick/7)%2)ctx.globalAlpha=alpha*.45;
+  ctx.save();ctx.translate(Math.round(p.x+p.w/2),Math.round(p.y+p.h));ctx.scale(p.face||1,1);stickFighter(p,L);ctx.restore();ctx.globalAlpha=alpha;
+  if(p.shield>0){ctx.strokeStyle=p.shield>1?'#8fe9ff':'#ffd27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x+p.w/2,p.y+15,23,0,TAU);ctx.stroke()}
+  return;
+ }
  if(!ghost&&!rag&&p.inv>0&&!p.storm&&!(p.spin>0)&&!(p.dash>0)&&Math.floor(tick/7)%2)ctx.globalAlpha=alpha*.4;
  const air=!p.ground,dash=p.dash>0,run=p.ground&&Math.abs(p.vx)>14,cyc=t*14,s=Math.sin(cyc),c=Math.cos(cyc),speed=Math.min(1,Math.abs(p.vx)/120);
  // Pose: knees/feet relative to the hip (0,-11); hands relative to the shoulder (0,-20).
@@ -488,7 +519,12 @@ function drawPortrait(target,key){const main=ctx,k=target.width/48;try{ctx=targe
 // ---- Robots ----
 function robot(e,boss=false){
  const st=stages[game.stage-1]||stages[0],kind=boss?st.kind:e.type,t=tick/120,k=boss?1.75:1,accent=boss?st.color:'#8fa3c7',steel='#7d8ca3',dark='#39465a',eye=e.tell>0&&tick%14<7?'#ffffff':'#ff4d4d';
- whiteout=e.hit>0;ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale((e.face||1)*k,k);ctx.rotate(-(e.hit||0)*2.6+clamp((e.vx||0)*(e.face||1)/420,-.18,.18));if(e.hit>0)ctx.scale(1+e.hit,1-e.hit*.8);
+ whiteout=e.hit>0;
+ if(!boss&&kind==='roller'){
+  ctx.save();ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));ctx.scale(e.face||1,1);stickFighter(e,{suit:'#4b2b38',trim:'#ff765f',boot:'#19151d'},true);ctx.restore();whiteout=false;
+  if(e.tell>0)label('!',e.x+e.w/2,e.y-9,'#ffe27e',12,'center');if(e.hp<e.maxHp)pill(e.x+e.w/2-11,e.y-7,22,3.4,e.hp,e.maxHp,'#ff765f');return;
+ }
+ ctx.save();ctx.translate(e.x+e.w/2,e.y+e.h);ctx.scale((e.face||1)*k,k);ctx.rotate(-(e.hit||0)*2.6+clamp((e.vx||0)*(e.face||1)/420,-.18,.18));if(e.hit>0)ctx.scale(1+e.hit,1-e.hit*.8);
  if(kind==='wasp'||kind==='drone'){const hover=Math.sin(t*5+e.x)*1.2,flap=Math.sin(t*60)*.5;ctx.translate(0,hover-(kind==='drone'?12:9));
   if(kind==='wasp'){for(const side of [-1,1]){ctx.save();ctx.translate(-1,-4);ctx.rotate(side*(.5+flap*.5)-1.2);ctx.globalAlpha=.55;oval(0,-7,3,8,'#c9f3ff',.6);ctx.restore()}
    poly([-13,1,-8,-1,-8,3],steel,.8);oval(-5,0,5.5,4,'#f0c23a',1);rect(-7,-3.6,1.6,7.2,OUT);rect(-4,-3.9,1.6,7.8,OUT);circ(2.5,-1,4.4,dark,1);circ(7.5,-.5,3.6,accent,1);circ(8.6,-1,1.5,eye,0);limb([2,3,3,6],1,dark);limb([5,3,7,6],1,dark)}
