@@ -46,3 +46,12 @@ One masked castle guard in dark purple plate armour (#3a2466 with #7d4dff highli
 ```text
 The same monkey courier character as the reference: same dark blue hooded scarf, brown fur, long curled tail, glowing cyan short sword, same proportions and colors. Now in mid-air jumping, knees tucked up, one arm raised, tail curled. Side view facing right, full body, centered. Clean 2D game sprite art with crisp dark outlines. On a flat pure magenta #FF00FF background. No shadow, no text, no border, no other objects.
 ```
+
+## nighttail/art/rook-attack.jpg
+- Picture made 2026-12-03 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/rook-idle.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+The same monkey courier character as the reference: same dark blue hooded scarf, brown fur, long curled tail, glowing cyan short sword, same proportions and colors. Now lunging forward in a horizontal sword slash, sword arm fully extended forward at chest height, front foot planted. Side view facing right, full body, centered. Clean 2D game sprite art with crisp dark outlines. On a flat pure magenta #FF00FF background. No slash trail, no shadow, no text, no border, no other objects.
+```
