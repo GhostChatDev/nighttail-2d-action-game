@@ -17,7 +17,10 @@
   function keyOut(img) {
     const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
-    const px = x.getImageData(0, 0, w, h), d = px.data, kr = d[0], kg = d[1], kb = d[2];
+    let px;
+    // Opened straight from a file (file://), Chrome blocks reading pixels: keep the art, uncut.
+    try { px = x.getImageData(0, 0, w, h); } catch (e) { return { c: img, sx: 0, sy: 0, sw: w, sh: h, uncut: true }; }
+    const d = px.data, kr = d[0], kg = d[1], kb = d[2];
     const far = i => Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb);
     let x0 = w, y0 = h, x1 = 0, y1 = 0;
     for (let i = 0, p = 0; i < d.length; i += 4, p++) {
