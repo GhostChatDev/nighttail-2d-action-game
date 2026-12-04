@@ -178,7 +178,7 @@
   function hero(p, g) {
     const frame = p.atk > 0
       ? (p.atk > 0.24 ? 7 : 8 - Math.max(1, Math.min(6, Math.ceil((0.24 - p.atk) / 0.04))))
-      : !p.ground ? 2 : Math.abs(p.vx) > 20 ? [0, 1, 6, 7][(g.tick / 4 | 0) % 4] : 0;
+      : Math.abs(p.vx) > 20 ? [0, 1, 6, 7][(g.tick / 4 | 0) % 4] : !p.ground ? 2 : 0;
     const img = R.combat[g.story] && R.combat[g.story][frame];
     if (!img) return false;
     const x = p.x + p.w / 2, y = p.y + p.h;
