@@ -19,12 +19,3 @@ A gameplay screen from an original 2D side-view action game set in a gothic cast
 ```text
 One small agile monkey courier hero, the same character as the hero in the reference: dark blue hooded scarf, brown fur, long curled tail, holding a glowing cyan short sword low. Standing idle in a ready stance, side view facing right, full body, centered, filling most of the frame height. Clean 2D game sprite art with crisp dark outlines, cyan rim light #6ff2ff and violet shadows #7d4dff. On a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no other objects.
 ```
-
-## nighttail/art/bg-castle.jpg
-- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 16:9, reference nighttail/art/reference.jpg
-- Cost: $0.04
-- Prompt, word for word:
-
-```text
-A far background layer for an original side-scrolling castle game shows gothic spires and a hollow bell tower under a full moon. The night sky is deep indigo #0d0b1f and purple #2a1850, with cool cyan #6ff2ff moonlight on distant stone and violet #7d4dff shadows. This is painterly 2D game art matching the reference. Soft nocturnal lighting outlines the architecture. The framing is a wide side view with a dark uncluttered lower third for gameplay. No characters, no platforms, no text, no border, no watermark.
-```
