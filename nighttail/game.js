@@ -253,7 +253,11 @@
     if (g.boss && g.boss.dead) { g.endT -= dt; if (g.endT <= 0) { g.mode = 'ending'; g.events.push('ending'); } }
   }
   function nextArea(g) { if (g.area < AREAS.length - 1) loadArea(g, g.area + 1); }
-  function retry(g) { loadArea(g, g.area); }
+  // Reaching the boss arena is a checkpoint: a retry starts at the arena gate with full health.
+  function retry(g) {
+    const atBoss = !!g.boss; loadArea(g, g.area);
+    if (atBoss) { const A = AREAS[g.area]; g.p.x = g.p.px = g.p.safeX = A.arena + 70; g.cam = g.pcam = A.arena - 20; g.foes.length = 0; spawnBoss(g); }
+  }
   const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
   root.NT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

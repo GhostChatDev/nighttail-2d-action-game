@@ -15,8 +15,12 @@ function bot(g, inp) {
   if (g.foes.some(f => !f.dead && f.x > p.x && f.x - p.x < 200 && f.kind === 'bow') && g.tick % 20 === 0) NT.press(inp, 'dart');
   if (g.boss && !g.boss.dead) {
     const b = g.boss, d = b.x - p.x;
-    inp.right = d > 30; inp.left = d < 10; NT.press(inp, 'slash');
-    if (b.state === 'lunge' || b.state === 'windL') { NT.press(inp, 'jump'); inp.jumpHeld = true; }
+    inp.right = d > 34; inp.left = d < 22; NT.press(inp, 'slash');
+    if (b.state === 'windL' && b.t < 0.12) NT.press(inp, 'dash');
+    const bell = g.shots.find(s => s.on && s.hostile && s.kind === 'bell' && Math.abs(s.x - p.x) < 24);
+    if (bell) { inp.left = true; inp.right = false; }
+    const wave = g.shots.find(s => s.on && s.hostile && s.kind === 'wave' && Math.abs(s.x - p.x) < 60);
+    if (wave && p.ground) { NT.press(inp, 'jump'); inp.jumpHeld = true; }
   }
   if (p.ground && (!groundAhead || wall)) { NT.press(inp, 'jump'); inp.jumpHeld = true; }
   if (!p.ground) inp.jumpHeld = true;
