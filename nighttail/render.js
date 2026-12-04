@@ -133,7 +133,7 @@
   $('muteChk').addEventListener('change', e => { muted = e.target.checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (_) { } });
   $('calmChk').addEventListener('change', e => { calm.on = e.target.checked; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.NTR = { ctx, cv, get sprites() { return g && g.story === 2 ? sprites2 : sprites; }, get bg() { return g && g.story === 2 ? bg2 : bg; }, get floor() { return floor; }, calm, W, H, GROUND };
+  window.NTR = { ctx, cv, combat, get sprites() { return g && g.story === 2 ? sprites2 : sprites; }, get bg() { return g && g.story === 2 ? bg2 : bg; }, get floor() { return floor; }, calm, W, H, GROUND };
   window.NTR.hooks = { setScreen, beep, get best() { return best; }, set best(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (_) { } } };
   window.NTR.state = () => ({ g, running, shown });
   window.NTR.tick = function (now) {
@@ -171,6 +171,24 @@
     if (R.cv.width !== w || R.cv.height !== h) { R.cv.width = w; R.cv.height = h; }
   }
   addEventListener('resize', fit);
+  // Frame order: idle, run, airborne, then six attack phases.
+  function hero(p, g) {
+    const frame = p.atk > 0
+      ? (p.atk > 0.24 ? 7 : 8 - Math.max(1, Math.min(6, Math.ceil((0.24 - p.atk) / 0.04))))
+      : !p.ground ? 2 : Math.abs(p.vx) > 20 ? [0, 1, 6, 7][(g.tick / 4 | 0) % 4] : 0;
+    const img = R.combat[g.story] && R.combat[g.story][frame];
+    if (!img) return false;
+    const x = p.x + p.w / 2, y = p.y + p.h;
+    ctx.save(); ctx.translate(x, y); if (p.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(img, -30, -62, 60, 60);
+    if (p.atk > 0) {
+      const progress = 1 - p.atk / 0.34;
+      ctx.strokeStyle = p.combo === 2 ? '#ff5a7a' : '#6ff2ff';
+      ctx.lineWidth = p.combo === 2 ? 4 : 3;
+      ctx.beginPath(); ctx.arc(8, -30, 29, -1.5 + progress * 1.5, -0.2 + progress * 3.6); ctx.stroke();
+    }
+    ctx.restore(); return true;
+  }
   function sprite(name, x, y, w, h, face, fallback) {
     const s = R.sprites[name];
     if (!s) { ctx.fillStyle = fallback; ctx.fillRect(x, y, w, h); return; }

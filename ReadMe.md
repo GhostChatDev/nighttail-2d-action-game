@@ -12,7 +12,11 @@ A fast side-scrolling castle action game for the browser. Rook, a monkey courier
 - **Trouble:** baton enforcers and pulse drones guard the three skyline relays, humming with the stolen voices from Vesper Keep.
 - **Turn:** the Relay Tower isn't a weapon, it's a lifeboat holding the voices until someone breaks the Warden's lock.
 
-Pick **Story 1** or **Story 2** on the title screen. Story 2 route: Rain Market → Glass Overpass → Relay Tower → the Relay Warden (boss) → ending "The Open Signal". Same controls and moons.
+Pick **Story 0: Dawn Caravan** (first), **Story 1: The Hollow Crown**, or **Story 2: Neon Relay** on the title screen. Story 0 is the original opening adventure through Prism Hollow, Scrap Canopy and the Dawn Engine. Story 2 route: Rain Market → Glass Overpass → Relay Tower → the Relay Warden (boss) → ending "The Open Signal". The selected story and difficulty are remembered on this device.
+
+Choose **Normal** (five hearts), **Hard** (three hearts and tougher guards), or **Nightmare** (one heart, more spikes and a boss with five times the health). A fresh title screen selects Nightmare; the game rules still use Normal when no difficulty is supplied.
+
+All three stories use original Blender-rendered 2D combat frames: a run cycle, airborne pose and six-stage slash with readable arcs and afterimages. These are lightweight transparent PNGs, not a live 3D engine, so play needs no WebGL. Rebuild them with `blender-python design/render_combat.py`. Reduced motion disables afterimages, shake and flashes.
 
 ## Play it
 **Play online:** https://ghostchatdev.github.io/nighttail-2d-action-game/nighttail/

@@ -18,6 +18,14 @@ Reference: `nighttail/art/reference.jpg`.
 - Cool cyan rims and violet shadows; background quieter than combat silhouettes.
 - Touch controls below the canvas rather than over the player on narrow phones.
 
+## Stories and combat animation
+- Story 0: Dawn Caravan is first; Story 1: The Hollow Crown and Story 2: Neon Relay follow.
+- Difficulty: Normal (five hearts), Hard (three), Nightmare (one; fresh default).
+- Nightmare adds more spikes per area, tougher aware guards and a boss with five times the health.
+- Story and difficulty choices are stored locally; game rules default to Normal without a supplied difficulty.
+- Combat uses original Blender-rendered transparent PNG frames, not live WebGL: run, airborne and six slash phases.
+- Arcs, sparks and short afterimages make attacks readable. Reduced motion removes afterimages, shake and flash.
+
 ## Story 2: Neon Relay
 Reference: `nighttail/art/s2/reference.jpg`. Same palette tokens, UI and rules.
 - Hero Vela: white-and-pink cyber runner (one pose, `hero-idle`).
