@@ -39,7 +39,7 @@
   for (const k in ART) load('art/' + ART[k] + '.jpg', img => { sprites[k] = keyOut(img); });
   load('art/bg-castle.jpg', img => { bg = img; });
   let floor = null; // stone floor tile, cut from the reference picture's own floor
-  load('art/floor.png', img => { floor = ctx.createPattern(img, 'repeat'); });
+  if (window.NT_FLOOR_TILE) load(window.NT_FLOOR_TILE, img => { floor = ctx.createPattern(img, 'repeat'); });
 
   // ---- Sound: tiny synth, starts only after the first tap ----
   let ac = null, muted = false;
