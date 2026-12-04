@@ -71,25 +71,43 @@
     }
     return null;
   }
-  function create(moon, seed, story) {
+  // Difficulty: foe hp/speed/sight, wind-up time, player health, boss hp multiplier, spikes per area (grows each area).
+  const DIFFS = {
+    normal: { foeHp: 1, speed: 1, sight: 1, wind: 1, hp: 5, boss: 1, traps: 0, trapGrow: 0 },
+    hard: { foeHp: 2, speed: 1.4, sight: 1.6, wind: 0.6, hp: 3, boss: 2.5, traps: 3, trapGrow: 2 },
+    nightmare: { foeHp: 3, speed: 1.8, sight: 2.5, wind: 0.4, hp: 1, boss: 5, traps: 5, trapGrow: 4 }
+  };
+  function makeTraps(g, i) {
+    const D = DIFFS[g.diff], n = D.traps + D.trapGrow * i, A = g.areas[i], out = [];
+    if (!n) return out;
+    const floors = A.solids.filter(s => s[1] === GROUND), end = A.arena || A.exit || A.width;
+    for (let k = 0; k < n; k++) {
+      const s = floors[k % floors.length], lo = Math.max(s[0] + 30, 140), hi = Math.min(s[0] + s[2] - 50, end - 60);
+      if (hi <= lo) continue;
+      const x = Math.round(lo + rnd(g) * (hi - lo));
+      if (!out.some(t => Math.abs(t.x - x) < 40)) out.push({ x, y: GROUND - 8, w: 22, h: 8 });
+    }
+    return out;
+  }
+  function create(moon, seed, story, diff) {
     const st = story === 2 ? 2 : story === 0 ? 0 : 1;
-    const g = { story: st, areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
+    const g = { story: st, diff: DIFFS[diff] ? diff : 'normal', areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
       stats: { time: 0, kills: 0, freed: 0, steals: 0, deaths: 0 }, trauma: 0, freeze: 0, cam: 0, pcam: 0, tick: 0 };
     makePools(g); loadArea(g, 0); return g;
   }
   function makeFoe(g, kind, x) {
-    const hp = g.moon === 'blood' ? 6 : 4;
+    const hp = Math.round((g.moon === 'blood' ? 6 : 4) * DIFFS[g.diff].foeHp);
     return { kind, x, y: GROUND - 30, px: x, py: GROUND - 30, w: 18, h: 30, vx: 0, face: -1, hp, max: hp, state: 'walk', t: 0, dead: false, lastHit: -1, flash: 0, armed: true };
   }
   function loadArea(g, i) {
     const A = g.areas[i];
     g.area = i; g.mode = 'play'; g.locked = false; g.boss = null; g.endT = 0;
     g.solids = A.solids.map(s => ({ x: s[0], y: s[1], w: s[2], h: s[3] }));
-    g.foes = A.foes.map(f => makeFoe(g, f[0], f[1]));
+    g.foes = A.foes.map(f => makeFoe(g, f[0], f[1])); g.traps = makeTraps(g, i);
     for (const s of g.shots) s.on = false;
     for (const q of g.parts) q.on = false;
     g.p = { x: 40, y: GROUND - 28, px: 40, py: GROUND - 28, w: 16, h: 28, vx: 0, vy: 0, face: 1, ground: false, coyote: 0, jumps: 0,
-      dash: 0, dashCD: 0, airDash: false, atk: 0, atkId: 0, dartCD: 0, ammo: 8, ammoT: 0, hp: 5, maxHp: 5, inv: 0,
+      dash: 0, dashCD: 0, airDash: false, atk: 0, atkId: 0, dartCD: 0, ammo: 8, ammoT: 0, hp: DIFFS[g.diff].hp, maxHp: DIFFS[g.diff].hp, inv: 0,
       weapon: null, weaponT: 0, safeX: 40, squash: 0, landT: 0 };
     g.cam = g.pcam = 0;
   }
@@ -141,12 +159,12 @@
     }
     return false;
   }
-  root.NT_parts = { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, AREAS0, AREAS2, STORIES, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
+  root.NT_parts = { DIFFS, STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, AREAS0, AREAS2, STORIES, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
 })(typeof window !== 'undefined' ? window : globalThis);
 (function (root) {
   'use strict';
   const N = root.NT_parts;
-  const { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, AREAS, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal } = N;
+  const { DIFFS, STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, AREAS, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal } = N;
   const take = (inp, k) => { if (inp.buf[k] > 0) { inp.buf[k] = 0; return true; } return false; };
   function makeInput() { return { left: false, right: false, jumpHeld: false, buf: { jump: 0, slash: 0, dart: 0, dash: 0, steal: 0 } }; }
   function press(inp, k) { inp.buf[k] = N.BUF; }
@@ -181,6 +199,7 @@
     const A = g.areas[g.area], minX = g.locked ? A.arena : 0;
     p.x = clamp(p.x, minX, A.width - p.w);
     if (p.ground && p.under && p.under.y === GROUND && p.x > p.under.x + 10 && p.x + p.w < p.under.x + p.under.w - 10) p.safeX = p.x;
+    if (g.traps) for (const t of g.traps) if (overlap(p, t) && hurtPlayer(g, 1)) { emit(g, t.x + 11, t.y, '#ff91ac', 6, 90); if (g.mode !== 'play') return; }
     if (p.y > VIEW_H + 40) {
       p.x = p.safeX; p.y = GROUND - p.h; p.vx = p.vy = 0; p.dash = 0; p.inv = 0; hurtPlayer(g, 1); p.inv = 1.2; p.vx = 0; p.vy = 0;
     }
@@ -193,7 +212,7 @@
     }
   }
   function updateFoes(g, dt) {
-    const p = g.p, blood = g.moon === 'blood';
+    const p = g.p, blood = g.moon === 'blood', D = DIFFS[g.diff], spd = (blood ? 55 : 42) * D.speed;
     for (let i = g.foes.length - 1; i >= 0; i--) {
       const f = g.foes[i];
       if (!f || f.dead) continue;
@@ -204,11 +223,11 @@
       if (f.state === 'walk' || f.state === 'up') {
         f.face = dx < 0 ? -1 : 1;
         if (f.kind === 'spear') {
-          if (dist < 200) f.x += f.face * (blood ? 55 : 42) * dt;
-          if (dist < 36 && Math.abs(p.y - f.y) < 30) { f.state = 'wind'; f.t = 0.45; }
-        } else if (dist < 250 && Math.abs(p.y - f.y) < 50 && f.t <= 0) { f.state = 'wind'; f.t = 0.6; }
+          if (dist < 200 * D.sight) f.x += f.face * spd * dt;
+          if (dist < 36 && Math.abs(p.y - f.y) < 30) { f.state = 'wind'; f.t = 0.45 * D.wind; }
+        } else if (dist < 250 * D.sight && Math.abs(p.y - f.y) < 50 * D.sight && f.t <= 0) { f.state = 'wind'; f.t = 0.6 * D.wind; }
         const ahead = { x: f.x + (f.face > 0 ? f.w + 2 : -4), y: GROUND + 4, w: 2, h: 2 };
-        if (f.kind === 'spear' && !g.solids.some(s => overlap(ahead, s))) f.x -= f.face * (blood ? 55 : 42) * dt;
+        if (f.kind === 'spear' && !g.solids.some(s => overlap(ahead, s))) f.x -= f.face * spd * dt;
       } else if (f.state === 'wind' && f.t <= 0) {
         if (f.kind === 'spear') { f.state = 'strike'; f.t = 0.18; }
         else { fire(g, f.face > 0 ? f.x + 18 : f.x - 10, f.y + 10, f.face * 170, 0, true, 1, 'arrow'); f.state = 'walk'; f.t = blood ? 1.0 : 1.6; }
@@ -221,7 +240,7 @@
     }
   }
   function spawnBoss(g) {
-    const A = g.areas[g.area], hp = g.moon === 'blood' ? 40 : 30;
+    const A = g.areas[g.area], hp = Math.round((g.moon === 'blood' ? 40 : 30) * DIFFS[g.diff].boss);
     g.locked = true; g.solids.push({ x: A.arena - 20, y: 0, w: 20, h: GROUND });
     g.boss = { x: A.width - 120, y: GROUND - 56, px: A.width - 120, py: GROUND - 56, w: 44, h: 56, vx: 0, face: -1, hp, max: hp, phase: 1,
       state: 'idle', t: 1.2, n: 0, flash: 0, lastHit: -1, dead: false };
@@ -231,7 +250,7 @@
     const b = g.boss, p = g.p, A = g.areas[g.area];
     if (!b || b.dead) return;
     b.px = b.x; b.py = b.y; b.flash = Math.max(0, b.flash - dt); b.t -= dt;
-    const fast = (b.phase === 2 ? 0.75 : 1) * (g.moon === 'blood' ? 0.85 : 1);
+    const fast = (b.phase === 2 ? 0.75 : 1) * (g.moon === 'blood' ? 0.85 : 1) * (g.diff === 'nightmare' ? 0.6 : g.diff === 'hard' ? 0.8 : 1);
     if (b.state !== 'lunge') b.face = p.x < b.x ? -1 : 1;
     if (b.state === 'idle' && b.t <= 0) {
       b.n++; const pick = b.n % (b.phase === 2 ? 3 : 2);
@@ -288,7 +307,7 @@
     const atBoss = !!g.boss; loadArea(g, g.area);
     if (atBoss) { const A = g.areas[g.area]; g.p.x = g.p.px = g.p.safeX = A.arena + 70; g.cam = g.pcam = A.arena - 20; g.foes.length = 0; spawnBoss(g); }
   }
-  const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, AREAS0: N.AREAS0, AREAS2: N.AREAS2, STORIES: N.STORIES, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
+  const api = { DIFFS, STEP, GROUND, VIEW_W, VIEW_H, AREAS, AREAS0: N.AREAS0, AREAS2: N.AREAS2, STORIES: N.STORIES, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
   root.NT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

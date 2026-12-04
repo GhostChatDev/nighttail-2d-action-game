@@ -22,7 +22,7 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
 .card{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;display:grid;gap:16px}
 .card h1{font-size:32px;line-height:1.1;margin:0}.card h2{font-size:20px;margin:0}.card p{margin:0;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.moon[aria-pressed=true],.story[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.moon[aria-pressed=true],.story[aria-pressed=true],.diff[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .stats{font-variant-numeric:tabular-nums;color:var(--text)}
 #pad{display:none;justify-content:space-between;align-items:center;padding:8px 16px;gap:16px;user-select:none;-webkit-user-select:none;touch-action:none}
 #pad .grp{display:grid;grid-template-columns:repeat(3,minmax(44px,56px));gap:8px;min-width:0}
@@ -58,6 +58,8 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
         <p><b>Trouble:</b> baton enforcers and pulse drones guard the three skyline relays, humming with the stolen voices from Vesper Keep.</p>
         <p><b>Turn:</b> the Relay Tower isn't a weapon—it's a lifeboat holding the voices until someone breaks the Warden's lock.</p>
       </div>
+      <div class="row"><button class="diff" data-diff="normal" aria-pressed="false">Normal</button><button class="diff" data-diff="hard" aria-pressed="false">Hard</button><button class="diff" data-diff="nightmare" aria-pressed="true">Nightmare</button></div>
+      <p id="diffText">Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.</p>
       <p>Choose a moon. Pale is the standard route; Blood hits harder.</p>
       <div class="row"><button class="moon" data-moon="pale" aria-pressed="true">Pale Moon</button><button class="moon" data-moon="blood" aria-pressed="false">Blood Moon</button></div>
       <p id="loadMsg">Loading art…</p>

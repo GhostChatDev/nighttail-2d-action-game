@@ -88,7 +88,13 @@
   document.querySelectorAll('.moon').forEach(b => b.addEventListener('click', () => {
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  let story = 1;
+  let story = 1, diff = 'nightmare';
+  const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
+  document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {
+    diff = NT.DIFFS[b.dataset.diff] ? b.dataset.diff : 'nightmare';
+    document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('diffText').textContent = DIFF_TEXT[diff];
+  }));
   document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
     const n = Number(b.dataset.story); story = n === 2 ? 2 : n === 0 ? 0 : 1;
     document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -96,7 +102,7 @@
   }));
   function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
   function start() {
-    unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story);
+    unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story, diff);
     $('deadTitle').textContent = story === 2 ? 'Vela falls' : 'Rook falls';
     document.querySelectorAll('[data-end-story]').forEach(el => { el.hidden = Number(el.dataset.endStory) !== story; });
     setScreen('');
@@ -188,6 +194,7 @@
     ctx.save(); ctx.translate(Math.round(-cam + sx), Math.round(sy));
     for (const s of g.solids) if (s.x + s.w > cam - 10 && s.x < cam + W + 10) solid(s);
     const A = g.areas[g.area];
+    if (g.traps) { ctx.fillStyle = '#ff91ac'; for (const t of g.traps) { if (t.x + t.w < cam - 10 || t.x > cam + W + 10) continue; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.moveTo(t.x + k * 5.5, t.y + t.h); ctx.lineTo(t.x + k * 5.5 + 2.75, t.y); ctx.lineTo(t.x + k * 5.5 + 5.5, t.y + t.h); } ctx.fill(); } }
     if (A.exit) { ctx.fillStyle = 'rgba(95,227,232,.25)'; ctx.fillRect(A.exit, GROUND - 60, 30, 60); ctx.strokeStyle = '#5fe3e8'; ctx.strokeRect(A.exit + .5, GROUND - 59.5, 29, 59); }
     for (const f of g.foes) {
       if (f.dead && f.state !== 'reel') continue;
