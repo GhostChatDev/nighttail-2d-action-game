@@ -88,18 +88,28 @@
   document.querySelectorAll('.moon').forEach(b => b.addEventListener('click', () => {
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  let story = 1, diff = 'nightmare';
+  let story = 0, diff = 'normal';
+  try {
+    story = [0, 1, 2].includes(+localStorage.getItem('nighttail.story')) ? +localStorage.getItem('nighttail.story') : 0;
+    diff = NT.DIFFS[localStorage.getItem('nighttail.diff')] ? localStorage.getItem('nighttail.diff') : 'normal';
+  } catch (_) {}
   const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
   document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {
-    diff = NT.DIFFS[b.dataset.diff] ? b.dataset.diff : 'nightmare';
+    diff = NT.DIFFS[b.dataset.diff] ? b.dataset.diff : 'normal';
+    try { localStorage.setItem('nighttail.diff', diff); } catch (_) {}
     document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $('diffText').textContent = DIFF_TEXT[diff];
   }));
   document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
     const n = Number(b.dataset.story); story = n === 2 ? 2 : n === 0 ? 0 : 1;
+    try { localStorage.setItem('nighttail.story', String(story)); } catch (_) {}
     document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
   }));
+  document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.story === story)));
+  document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diff === diff)));
+  $('diffText').textContent = DIFF_TEXT[diff];
   function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
   function start() {
     unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story, diff);
