@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nighttail: The Hollow Crown</title>
+<style>
+:root{--bg:#0d0b1f;--surface:#211836;--border:#665486;--text:#f2efff;--muted:#c4b9da;--accent:#6ff2ff;--success:#9befc1;--danger:#ff91ac;--violet:#7d4dff;--r:8px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;display:grid;place-items:center;min-height:0}
+canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:16/9;touch-action:none;background:#140f2b;image-rendering:auto}
+.hud{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.hud span{background:rgba(13,11,31,.7);border:1px solid var(--border);border-radius:var(--r);padding:0 8px}
+.hud button{pointer-events:auto}
+button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;transition:background .15s,transform .15s}
+button:hover{background:#2f2350}button:active{transform:scale(.96);background:#3b2c63}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+.screen{position:absolute;inset:0;display:none;place-items:center;background:rgba(13,11,31,.82);padding:16px;overflow:auto}
+.screen.on{display:grid}
+.card{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;display:grid;gap:16px}
+.card h1{font-size:32px;line-height:1.1;margin:0}.card h2{font-size:20px;margin:0}.card p{margin:0;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.moon[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stats{font-variant-numeric:tabular-nums;color:var(--text)}
+#pad{display:none;justify-content:space-between;align-items:center;padding:8px 16px;gap:16px;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad .grp{display:grid;grid-template-columns:repeat(3,minmax(44px,56px));gap:8px;min-width:0}
+@media (max-width:420px){#pad{padding:8px;gap:8px}#pad .grp{gap:4px}#pad button{min-height:48px;font-size:12px}}
+#pad button{min-height:56px;padding:0;border-radius:50%;background:rgba(33,24,54,.9);font-weight:600;font-size:14px}
+#pad button.held{background:var(--violet)}
+@media (pointer:coarse),(max-width:900px){#pad{display:flex}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" width="960" height="540" aria-label="Nighttail game"></canvas>
+    <div class="hud" aria-live="polite">
+      <span id="hp">♥ 5</span><span id="area">Silent Causeway</span><span id="ammo">Darts 8</span>
+      <button id="pauseBtn" aria-label="Pause">II</button>
+    </div>
+    <div class="screen on" id="title"><div class="card">
+      <h1>Nighttail</h1>
+      <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
+      <p><b>Trouble:</b> the keep's guards wear stolen village voices, and the great bell will ring them all into the Crown's army.</p>
+      <p><b>Turn:</b> Mira went in on purpose. The guards are the villagers. Every weapon you take back frees a voice.</p>
+      <p>Choose a moon. Pale is the standard route; Blood hits harder.</p>
+      <div class="row"><button class="moon" data-moon="pale" aria-pressed="true">Pale Moon</button><button class="moon" data-moon="blood" aria-pressed="false">Blood Moon</button></div>
+      <p id="loadMsg">Loading art…</p>
+      <button class="primary" id="startBtn">Start</button>
+      <p>Keys: ← → move · Z/Space jump (twice in air) · X sword · C dart · Shift dash · V steal from a reeling guard · P pause</p>
+    </div></div>
+    <div class="screen" id="pause"><div class="card"><h2>Paused</h2>
+      <label><input type="checkbox" id="muteChk"> Mute sound</label>
+      <label><input type="checkbox" id="calmChk"> Reduce shake and flashes</label>
+      <div class="row"><button class="primary" id="resumeBtn">Resume</button><button id="quitBtn">Title</button></div></div></div>
+    <div class="screen" id="clear"><div class="card"><h2 id="clearTitle">Area clear</h2><p id="clearText"></p><button class="primary" id="nextBtn">Next area</button></div></div>
+    <div class="screen" id="dead"><div class="card"><h2>Rook falls</h2><p id="deadText">The area restarts from its gate.</p><div class="row"><button class="primary" id="retryBtn">Retry</button><button id="deadQuitBtn">Title</button></div></div></div>
+    <div class="screen" id="ending"><div class="card"><h2>The Hollow Crown</h2>
+      <p>The Bell Regent's bell cracks. Mira reverses the Mercy Engine and the voices go home. Then the keep falls silent.</p>
+      <p>Far over the sea, the broken crown sends one last signal, and something answers.</p>
+      <p class="stats" id="endStats"></p><button class="primary" id="againBtn">Play again</button></div></div>
+  </div>
+  <div id="pad" aria-label="Touch controls">
+    <div class="grp"><button data-k="left" aria-label="Move left">◀</button><button data-k="dash" aria-label="Dash">Dash</button><button data-k="right" aria-label="Move right">▶</button></div>
+    <div class="grp"><button data-k="steal" aria-label="Steal weapon">Steal</button><button data-k="dart" aria-label="Throw dart">Dart</button><button data-k="slash" aria-label="Sword">Sword</button><span></span><span></span><button data-k="jump" aria-label="Jump">Jump</button></div>
+  </div>
+</div>
+<script src="game.js"></script>
+<script src="floor-tile.js"></script>
+<script src="render.js"></script>
+</body>
+</html>
