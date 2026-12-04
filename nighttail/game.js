@@ -30,7 +30,19 @@
       solids: [seg(0, 420), block(480, 200, 60, 12), seg(600, 300), block(960, 196, 60, 12), seg(1080, 670)],
       foes: [['spear', 340], ['bow', 760], ['spear', 1160]] }
   ];
-  const STORIES = { 1: { areas: AREAS, boss: 'THE BELL REGENT' }, 2: { areas: AREAS2, boss: 'THE RELAY WARDEN' } };
+  // Story 0: Dawn Caravan, the prologue (the repository's first game). Same rules, shorter areas.
+  const AREAS0 = [
+    { name: 'Prism Hollow', width: 1300, exit: 1260,
+      solids: [seg(0, 600), seg(660, 640), block(380, 186, 80, 12)],
+      foes: [['spear', 480], ['bow', 1000]] },
+    { name: 'Scrap Canopy', width: 1450, exit: 1410,
+      solids: [seg(0, 500), seg(560, 400), seg(1020, 430), block(780, 184, 80, 12)],
+      foes: [['spear', 400], ['bow', 820], ['spear', 1200]] },
+    { name: 'Dawn Engine', width: 1600, arena: 1150,
+      solids: [seg(0, 420), block(480, 198, 60, 12), seg(600, 1000)],
+      foes: [['bow', 320], ['spear', 800]] }
+  ];
+  const STORIES = { 0: { areas: AREAS0, boss: 'THE CLOSED SUN' }, 1: { areas: AREAS, boss: 'THE BELL REGENT' }, 2: { areas: AREAS2, boss: 'THE RELAY WARDEN' } };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -60,7 +72,7 @@
     return null;
   }
   function create(moon, seed, story) {
-    const st = story === 2 ? 2 : 1;
+    const st = story === 2 ? 2 : story === 0 ? 0 : 1;
     const g = { story: st, areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
       stats: { time: 0, kills: 0, freed: 0, steals: 0, deaths: 0 }, trauma: 0, freeze: 0, cam: 0, pcam: 0, tick: 0 };
     makePools(g); loadArea(g, 0); return g;
@@ -113,9 +125,11 @@
     if (b.hp <= b.max / 2 && b.phase === 1) { b.phase = 2; g.events.push('phase'); }
     if (b.hp <= 0) { b.hp = 0; b.dead = true; g.endT = 1.6; g.trauma = 1; emit(g, b.x + 22, b.y + 30, '#f2efff', 40, 220); g.events.push('bossdown'); }
   }
+  // 3-hit combo: cut, rising cut, then a wide finisher with more reach.
   function swordBox(p) {
-    const reach = p.weapon === 'spear' ? 46 : 30;
-    return { x: p.face > 0 ? p.x + p.w - 2 : p.x - reach + 2, y: p.y + 2, w: reach, h: 24 };
+    const reach = (p.weapon === 'spear' ? 46 : 30) + (p.combo === 2 ? 10 : 0);
+    const top = p.combo === 1 ? p.y - 6 : p.y + 2, h = p.combo === 1 ? 32 : 24;
+    return { x: p.face > 0 ? p.x + p.w - 2 : p.x - reach + 2, y: top, w: reach, h };
   }
   function trySteal(g) {
     const p = g.p;
@@ -127,7 +141,7 @@
     }
     return false;
   }
-  root.NT_parts = { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, AREAS2, STORIES, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
+  root.NT_parts = { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, AREAS0, AREAS2, STORIES, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
 })(typeof window !== 'undefined' ? window : globalThis);
 (function (root) {
   'use strict';
@@ -156,7 +170,7 @@
     if (p.dash > 0) { p.dash -= dt; p.vx = p.face * DASH; p.vy = 0; if (g.tick % 3 === 0) emit(g, p.x + 8, p.y + 20, '#7d4dff', 1, 20); }
     else { p.vx += (dir * RUN - p.vx) * Math.min(1, dt * 18); if (dir) p.face = dir; p.vy = Math.min(420, p.vy + GRAV * dt); }
     if (take(inp, 'steal')) { if (!trySteal(g)) g.events.push('nosteal'); }
-    if (take(inp, 'slash') && p.atk <= 0) { p.atk = 0.22; p.atkId++; p.combo = p.comboT > 0 ? (p.combo + 1) % 3 : 0; p.comboT = 0.55; g.events.push('slash'); }
+    if (take(inp, 'slash') && p.atk <= 0) { p.atk = 0.22; p.atkId++; p.combo = p.comboT > 0 ? (p.combo + 1) % 3 : 0; p.comboT = 0.55; if (p.combo === 2) p.vx = p.face * 220; g.events.push('slash'); }
     p.comboT = Math.max(0, (p.comboT || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
     if (take(inp, 'dart') && p.dartCD <= 0) {
       if (p.weapon === 'bow') { fire(g, p.face > 0 ? p.x + 16 : p.x - 10, p.y + 12, p.face * 360, 0, false, 2, 'arrow', { pierce: true }); p.dartCD = 0.25; g.events.push('dart'); }
@@ -171,7 +185,7 @@
       p.x = p.safeX; p.y = GROUND - p.h; p.vx = p.vy = 0; p.dash = 0; p.inv = 0; hurtPlayer(g, 1); p.inv = 1.2; p.vx = 0; p.vy = 0;
     }
     if (p.atk > 0.05 && p.atk < 0.19) {
-      const box = swordBox(p), dmg = p.weapon === 'spear' ? 3 : 2;
+      const box = swordBox(p), dmg = (p.weapon === 'spear' ? 3 : 2) + (p.combo === 2 ? 1 : 0);
       for (const f of g.foes) if (!f.dead && f.lastHit !== p.atkId && overlap(box, f)) { f.lastHit = p.atkId; damageFoe(g, f, dmg); }
       const b = g.boss;
       if (b && !b.dead && b.lastHit !== p.atkId && overlap(box, b)) { b.lastHit = p.atkId; damageBoss(g, dmg); }
@@ -274,7 +288,7 @@
     const atBoss = !!g.boss; loadArea(g, g.area);
     if (atBoss) { const A = g.areas[g.area]; g.p.x = g.p.px = g.p.safeX = A.arena + 70; g.cam = g.pcam = A.arena - 20; g.foes.length = 0; spawnBoss(g); }
   }
-  const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, AREAS2: N.AREAS2, STORIES: N.STORIES, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
+  const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, AREAS0: N.AREAS0, AREAS2: N.AREAS2, STORIES: N.STORIES, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
   root.NT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
