@@ -50,11 +50,9 @@
   });
   load('art/s2/bg-city.jpg', img => { bg2 = img; });
   // Eight real Blender-rendered poses per story; static transparent PNGs, no live 3D.
-  // They ship as base64 PNG text (combat-frames.js, like floor-tile.js), so no binary files.
   const combat = [[], [], []];
-  const CF = window.NT_COMBAT || [];
   for (let s = 0; s < 3; s++) for (let f = 0; f < 8; f++) {
-    if (CF[s] && CF[s][f]) load('data:image/png;base64,' + CF[s][f], img => { combat[s][f] = img; });
+    load('art/combat/story' + s + '-' + String(f).padStart(2, '0') + '.png', img => { combat[s][f] = img; });
   }
   function validDiff(value) { return Object.prototype.hasOwnProperty.call(NT.DIFFS, value); }
   let floor = null; // stone floor tile, cut from the reference picture's own floor
