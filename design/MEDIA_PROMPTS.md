@@ -82,3 +82,12 @@ One original armored city enforcer robot, bulky dark grey-violet armor (#3a3550,
 ```text
 One original hovering surveillance drone, a round dark metal body with two small rotor pods and a single glowing pink eye lens with a small gun barrel under it, painted 2D game sprite style with clean outlines, side view facing right, centered, on a flat pure magenta #FF00FF background. Colors dark grey #2a2440, cyan #6ff2ff highlights, pink #ff4fa3 eye. No shadow, no text, no border, no watermark.
 ```
+
+## nighttail/art/s2/boss.jpg
+- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/s2/reference.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+One original large boss: a tall signal-mech warden made of black and chrome armor with a radio dish crown on its head, glowing magenta (#ff4fa3) chest core and cyan (#6ff2ff) antenna lights, long arms ending in arc-emitter claws, standing menacingly, painted 2D game sprite style with clean outlines, side view facing left, full body, centered, on a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no watermark.
+```
