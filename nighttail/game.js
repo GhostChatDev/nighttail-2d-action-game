@@ -79,7 +79,7 @@
   function hurtPlayer(g, dmg) {
     const p = g.p;
     if (g.mode !== 'play' || p.inv > 0 || p.dash > 0) return false;
-    p.hp -= dmg; p.inv = 1; p.vx = -p.face * 120; p.vy = -160; g.trauma = Math.min(1, g.trauma + 0.5); g.freeze = 3;
+    p.hp -= dmg; p.inv = 1; p.hurtT = 0.25; p.vx = -p.face * 120; p.vy = -160; g.trauma = Math.min(1, g.trauma + 0.5); g.freeze = 3;
     emit(g, p.x + 8, p.y + 14, '#ff91ac', 10, 140); g.events.push('hurt');
     if (p.hp <= 0) { p.hp = 0; g.mode = 'dead'; g.stats.deaths++; g.events.push('dead'); }
     return true;
@@ -141,7 +141,8 @@
     if (p.dash > 0) { p.dash -= dt; p.vx = p.face * DASH; p.vy = 0; if (g.tick % 3 === 0) emit(g, p.x + 8, p.y + 20, '#7d4dff', 1, 20); }
     else { p.vx += (dir * RUN - p.vx) * Math.min(1, dt * 18); if (dir) p.face = dir; p.vy = Math.min(420, p.vy + GRAV * dt); }
     if (take(inp, 'steal')) { if (!trySteal(g)) g.events.push('nosteal'); }
-    if (take(inp, 'slash') && p.atk <= 0) { p.atk = 0.22; p.atkId++; g.events.push('slash'); }
+    if (take(inp, 'slash') && p.atk <= 0) { p.atk = 0.22; p.atkId++; p.combo = p.comboT > 0 ? (p.combo + 1) % 3 : 0; p.comboT = 0.55; g.events.push('slash'); }
+    p.comboT = Math.max(0, (p.comboT || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
     if (take(inp, 'dart') && p.dartCD <= 0) {
       if (p.weapon === 'bow') { fire(g, p.face > 0 ? p.x + 16 : p.x - 10, p.y + 12, p.face * 360, 0, false, 2, 'arrow', { pierce: true }); p.dartCD = 0.25; g.events.push('dart'); }
       else if (p.ammo > 0) { p.ammo--; fire(g, p.face > 0 ? p.x + 16 : p.x - 10, p.y + 12, p.face * 340, 0, false, 1, 'dart'); p.dartCD = 0.18; g.events.push('dart'); }
