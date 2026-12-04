@@ -90,7 +90,7 @@
   }));
   let story = 1;
   document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
-    story = Number(b.dataset.story) === 2 ? 2 : 1;
+    const n = Number(b.dataset.story); story = n === 2 ? 2 : n === 0 ? 0 : 1;
     document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
   }));
@@ -217,7 +217,9 @@
       const sq = 1 + (p.squash || 0) * 0.3, tilt = g.mode === 'dead' ? -p.face * 1.3 : p.hurtT > 0 ? -p.face * 0.35 : p.dash > 0 ? p.face * 0.25 : p.atk > 0 && p.combo === 2 ? p.face * 0.3 : 0;
       ctx.save(); ctx.translate(px + p.w / 2, py + p.h); ctx.rotate(tilt); ctx.scale(1 / sq, p.dash > 0 ? sq * 0.84 : sq); ctx.translate(-(px + p.w / 2), -(py + p.h));
       sprite(pose, px, py, p.w, p.h, p.face, '#3a6ad0'); ctx.restore();
+      if (p.atk > 0 && !R.calm.on) { ctx.globalAlpha = 0.22; sprite('attack', px - p.face * 9, py, p.w, p.h, p.face, '#3a6ad0'); ctx.globalAlpha = 0.1; sprite('attack', px - p.face * 18, py, p.w, p.h, p.face, '#3a6ad0'); ctx.globalAlpha = 1; }
     }
+    if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { const cx = box.x + box.w / 2, cy = box.y + box.h / 2, k = Math.min(1, p.atk / 0.22), sw = (1 - k) * 2.6; ctx.fillStyle = p.combo === 2 ? 'rgba(255,90,122,.28)' : 'rgba(111,242,255,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, box.w / 2 + 4, box.h / 2 + 4, p.combo === 1 ? -0.5 * p.face : 0, -1.3 + (p.face < 0 ? Math.PI : 0), -1.3 + sw + (p.face < 0 ? Math.PI : 0)); ctx.lineTo(cx, cy); ctx.fill(); } }
     if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { const cx = box.x + box.w / 2, cy = box.y + box.h / 2; ctx.strokeStyle = p.weapon === 'spear' ? '#ffd36b' : p.combo === 2 ? '#ff5a7a' : '#5fe3e8'; ctx.lineWidth = p.combo === 2 ? 3 : 2; ctx.beginPath(); ctx.ellipse(cx, cy, box.w / 2, box.h / 2, p.combo === 1 ? -0.4 * p.face : 0, -1.4, 1.4); ctx.stroke(); } }
     for (const q of g.parts) if (q.on) {
       const k = Math.max(0, q.life / q.max); ctx.globalAlpha = k; ctx.fillStyle = q.color;

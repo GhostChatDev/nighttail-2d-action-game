@@ -42,11 +42,16 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
     </div>
     <div class="screen on" id="title"><div class="card">
       <h1>Nighttail</h1>
-      <div class="row"><button class="story" data-story="1" aria-pressed="true">Story 1 · Hollow Crown</button><button class="story" data-story="2" aria-pressed="false">Story 2 · Neon Relay</button></div>
+      <div class="row"><button class="story" data-story="0" aria-pressed="false">Story 0 · Dawn Caravan</button><button class="story" data-story="1" aria-pressed="true">Story 1 · Hollow Crown</button><button class="story" data-story="2" aria-pressed="false">Story 2 · Neon Relay</button></div>
       <div data-for-story="1">
         <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
         <p><b>Trouble:</b> the keep's guards wear stolen village voices, and the great bell will ring them all into the Crown's army.</p>
         <p><b>Turn:</b> Mira went in on purpose. The guards are the villagers. Every weapon you take back frees a voice.</p>
+      </div>
+      <div data-for-story="0" hidden>
+        <p><b>Setup:</b> before the keep, Rook guards a dawn caravan through Prism Hollow.</p>
+        <p><b>Trouble:</b> masked raiders strip the wagons and drag the light toward a sealed engine.</p>
+        <p><b>Turn:</b> the engine was keeping the sun shut so the Crown could rule the night. Prologue: The Closed Sun.</p>
       </div>
       <div data-for-story="2" hidden>
         <p><b>Setup:</b> Vela, a white-clad signal runner, leaps across Neon Relay's rooftops to shut down the city's loyalty broadcast.</p>
@@ -70,6 +75,10 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
         <h2>The Hollow Crown</h2>
         <p>The Bell Regent's bell cracks. Mira reverses the Mercy Engine and the voices go home. Then the keep falls silent.</p>
         <p>Far over the sea, the broken crown sends one last signal, and something answers.</p>
+      </div>
+      <div data-end-story="0" hidden>
+        <h2>The Closed Sun</h2>
+        <p>The Dawn Engine cracks open and the caravan's light spills over the hills. Far off, Vesper Keep's bell begins to toll.</p>
       </div>
       <div data-end-story="2" hidden>
         <h2>The Open Signal</h2>
