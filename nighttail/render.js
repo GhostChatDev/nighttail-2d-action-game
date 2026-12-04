@@ -32,6 +32,33 @@
     x.putImageData(px, 0, 0);
     return x1 > x0 ? { c, sx: x0, sy: y0, sw: x1 - x0 + 1, sh: y1 - y0 + 1 } : null;
   }
+  // Edge flood-fill key-out: only removes background connected to the border,
+  // so a subject that shares the background colour inside is preserved.
+  function keyOutEdges(img) {
+    const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    let px;
+    try { px = x.getImageData(0, 0, w, h); } catch (e) { return { c: img, sx: 0, sy: 0, sw: w, sh: h, uncut: true }; }
+    const d = px.data, kr = d[0], kg = d[1], kb = d[2];
+    const near = i => Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb) < 90;
+    const seen = new Uint8Array(w * h), stack = [];
+    const push = (X, Y) => { const p = Y * w + X; if (!seen[p] && near(p * 4)) { seen[p] = 1; stack.push(p); } };
+    for (let X = 0; X < w; X++) { push(X, 0); push(X, h - 1); }
+    for (let Y = 0; Y < h; Y++) { push(0, Y); push(w - 1, Y); }
+    while (stack.length) {
+      const p = stack.pop(); d[p * 4 + 3] = 0;
+      const X = p % w, Y = (p - X) / w;
+      if (X > 0) push(X - 1, Y); if (X < w - 1) push(X + 1, Y);
+      if (Y > 0) push(X, Y - 1); if (Y < h - 1) push(X, Y + 1);
+    }
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let p = 0; p < w * h; p++) {
+      if (d[p * 4 + 3] === 0) continue;
+      const X = p % w, Y = (p - X) / w; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    x.putImageData(px, 0, 0);
+    return x1 > x0 ? { c, sx: x0, sy: y0, sw: x1 - x0 + 1, sh: y1 - y0 + 1 } : null;
+  }
   function load(src, done) {
     pending++; const img = new Image();
     img.onload = () => { try { done(img); } catch (e) { failed++; } pending--; status(); };
@@ -45,7 +72,7 @@
   const ART2 = { hero: 'hero-idle', spear: 'enforcer', bow: 'drone', boss: 'boss' };
   const sprites2 = {}; let bg2 = null;
   for (const k in ART2) load('art/s2/' + ART2[k] + '.jpg', img => {
-    const s = keyOut(img);
+    const s = keyOutEdges(img);
     if (k === 'hero') sprites2.idle = sprites2.run = sprites2.jump = sprites2.attack = s; else sprites2[k] = s;
   });
   load('art/s2/bg-city.jpg', img => { bg2 = img; });
