@@ -97,53 +97,52 @@
   let story = 0, diff = 'nightmare';
   try {
     story = [0, 1, 2].includes(+localStorage.getItem('nighttail.story')) ? +localStorage.getItem('nighttail.story') : 0;
-    const savedDiff = localStorage.getItem('nighttail.diff');
-    if (savedDiff !== null) $('loadMsg').textContent = validDiff(savedDiff) ? 'Saved choices loaded.' : 'Saved choices rejected.';
+    diff = validDiff(localStorage.getItem('nighttail.diff')) ? localStorage.getItem('nighttail.diff') : 'nightmare';
   } catch (_) {}
   const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
   document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {
     diff = NT.DIFFS[b.dataset.diff] ? b.dataset.diff : 'normal';
     try { localStorage.setItem('nighttail.diff', diff); } catch (_) {}
-    $('diffText').textContent = DIFF_TEXT[diff]; document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('diffText').textContent = DIFF_TEXT[diff];
   }));
+  document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
+    const n = Number(b.dataset.story); story = n === 2 ? 2 : n === 0 ? 0 : 1;
+    try { localStorage.setItem('nighttail.story', String(story)); } catch (_) {}
+    document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  }));
+  document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.story === story)));
+  document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diff === diff)));
   $('diffText').textContent = DIFF_TEXT[diff];
-  document.querySelectorAll('.diff').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.diff === diff)));
-  const intro = s => `Story ${s}: ${NT.STORIES[s].title} · ${NT.STORIES[s].intro[0]} ${NT.STORIES[s].intro[1]} ${NT.STORIES[s].intro[2]}`;
-  const setStory = s => { story = s; $('introText').textContent = intro(s); $('startBtn').textContent = 'Start ' + NT.STORIES[s].title + ' ▸'; $('endTitle').textContent = NT.STORIES[s].ending; document.querySelectorAll('.storypick').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.story === s))); };
-  document.querySelectorAll('.storypick').forEach(b => b.addEventListener('click', () => { setStory(+b.dataset.story); try { localStorage.setItem('nighttail.story', String(story)); } catch (_) {} }));
-  setStory(story);
-  $('deadText').textContent = story === 2 ? 'Vela falls — the voices fall silent.' : 'Rook falls — the voices fall silent.';
-  const setScreen = name => { show(name); shown = name; };
-  function start() { unlockAudio(); try { localStorage.setItem('nighttail.diff', diff); localStorage.setItem('nighttail.story', String(story)); } catch (_) {} g = NT.newGame(moon, story, diff); running = true; setScreen(''); acc = 0; last = performance.now(); }
-  function pause() { running = false; setScreen('pause'); }
-  function resume() { if (g && g.mode === 'play') { running = true; setScreen(''); acc = 0; last = performance.now(); } }
+  function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
+  function start() {
+    unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story, diff);
+    $('deadTitle').textContent = story === 2 ? 'Vela falls' : 'Rook falls';
+    document.querySelectorAll('[data-end-story]').forEach(el => { el.hidden = Number(el.dataset.endStory) !== story; });
+    setScreen('');
+  }
+  function pause() { if (!running) return; setScreen('pause'); }
+  function resume() { unlockAudio(); setScreen(''); }
   $('startBtn').addEventListener('click', start);
-  $('againBtn').addEventListener('click', start);
-  $('retryBtn').addEventListener('click', () => { g = NT.retry(g); running = true; setScreen(''); acc = 0; last = performance.now(); });
-  $('nextBtn').addEventListener('click', () => { NT.nextArea(g); running = true; setScreen(''); acc = 0; last = performance.now(); });
-  $('pauseBtn').addEventListener('click', () => { if (running) pause(); });
+  $('pauseBtn').addEventListener('click', () => (running ? pause() : g && shown === 'pause' && resume()));
   $('resumeBtn').addEventListener('click', resume);
-  $('quitBtn').addEventListener('click', () => { running = false; g = null; setScreen('title'); });
-  $('titleBtn').addEventListener('click', () => { running = false; g = null; setScreen('title'); });
-  $('endTitleBtn').addEventListener('click', () => { running = false; g = null; setScreen('title'); });
-  $('calmChk').addEventListener('change', () => { calm.on = $('calmChk').checked; });
-  $('muteChk').addEventListener('change', () => { muted = $('muteChk').checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (e) {} });
-  // Read-only inspection for the browser checks: no mutators and no game shortcuts.
-  Object.defineProperty(window, 'game', { get() { return g; }, configurable: false });
-  window.NTR = { ctx, cv, combat, W, H, GROUND, sprites: { 1: sprites, 2: sprites2 }, floor: null, bg: null, bg2: null, calm, hooks: { best }, tick: null };
-  Object.defineProperty(window.NTR, 'floor', { get() { return floor; } });
-  Object.defineProperty(window.NTR, 'bg', { get() { return g && g.story === 0 ? null : bg; } });
-  Object.defineProperty(window.NTR, 'bg2', { get() { return g && g.story === 2 ? bg2 : null; } });
-  Object.defineProperty(window.NTR.hooks, 'best', { get() { return best; }, set(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (e) {} } });
-  setScreen('title');
-
-  // ---- Fixed-step loop, interpolated drawing, at most 5 catch-up steps ----
+  $('quitBtn').addEventListener('click', () => setScreen('title'));
+  $('deadQuitBtn').addEventListener('click', () => setScreen('title'));
+  $('retryBtn').addEventListener('click', () => { NT.retry(g); setScreen(''); });
+  $('nextBtn').addEventListener('click', () => { NT.nextArea(g); setScreen(''); });
+  $('againBtn').addEventListener('click', start);
+  $('muteChk').addEventListener('change', e => { muted = e.target.checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (_) { } });
+  $('calmChk').addEventListener('change', e => { calm.on = e.target.checked; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  window.NTR = { ctx, cv, combat, get sprites() { return g && g.story === 2 ? sprites2 : sprites; }, get bg() { return g && g.story === 2 ? bg2 : bg; }, get floor() { return floor; }, calm, W, H, GROUND };
+  window.NTR.hooks = { setScreen, beep, get best() { return best; }, set best(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (_) { } } };
+  window.NTR.state = () => ({ g, running, shown });
   window.NTR.tick = function (now) {
     requestAnimationFrame(window.NTR.tick);
-    if (!last) last = now;
-    if (document.hidden) { last = now; return; }
     if (running && g) {
-      const now2 = now; acc += Math.min(0.25, (now - last) / 1000); last = now;
+      if (!last) last = now; acc += Math.min(0.25, (now - last) / 1000); last = now;
       let n = 0; while (acc >= NT.STEP && n < 5) { NT.step(g, inp); acc -= NT.STEP; n++; } if (n === 5) acc = 0;
       afterStep();
     }
