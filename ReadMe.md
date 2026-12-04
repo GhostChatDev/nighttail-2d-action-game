@@ -7,6 +7,13 @@ A fast side-scrolling castle action game for the browser. Rook, a monkey courier
 - **Trouble:** the keep's guards wear stolen village voices, and the great bell will ring them all into the Crown's army.
 - **Turn:** Mira went in on purpose. The guards are the villagers, and every weapon you take back frees a voice.
 
+## Story 2: Neon Relay
+- **Setup:** Vela, a white-clad signal runner, leaps across Neon Relay's rooftops to shut down the city's loyalty broadcast.
+- **Trouble:** baton enforcers and pulse drones guard the three skyline relays, humming with the stolen voices from Vesper Keep.
+- **Turn:** the Relay Tower isn't a weapon, it's a lifeboat holding the voices until someone breaks the Warden's lock.
+
+Pick **Story 1** or **Story 2** on the title screen. Story 2 route: Rain Market → Glass Overpass → Relay Tower → the Relay Warden (boss) → ending "The Open Signal". Same controls and moons.
+
 ## Play it
 **Play online:** https://ghostchatdev.github.io/nighttail-2d-action-game/nighttail/
 
@@ -30,7 +37,8 @@ A stolen spear or bow lasts a few seconds. Your best time is saved on this devic
 - `nighttail/game.js`: game rules (fixed 1/60 s step, areas, combat, weapon steal, boss), no drawing.
 - `nighttail/render.js`: drawing, sound, keyboard and touch input, screens.
 - `nighttail/art/`: pictures (sprites on magenta, cut out when the game loads).
-- `tests/nighttail-playthrough.test.mjs`: a bot plays both moon routes start to finish (`npm test`, Node 22).
+- `nighttail/art/s2/`: Story 2 neon-city pictures (cut out from their key colour on load).
+- `tests/nighttail-playthrough.test.mjs` and `tests/nighttail-story2.test.mjs`: a bot plays both stories on both moons start to finish (`npm test`, Node 22).
 - `nighttail.md`: design notes. `DESIGN.md`: colours and layout.
 
 All names, art and sound are original.
