@@ -91,3 +91,12 @@ One original hovering surveillance drone, a round dark metal body with two small
 ```text
 One original large boss: a tall signal-mech warden made of black and chrome armor with a radio dish crown on its head, glowing magenta (#ff4fa3) chest core and cyan (#6ff2ff) antenna lights, long arms ending in arc-emitter claws, standing menacingly, painted 2D game sprite style with clean outlines, side view facing left, full body, centered, on a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no watermark.
 ```
+
+## nighttail/art/s2/bg-city.jpg
+- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 16:9, reference nighttail/art/s2/reference.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+Far background layer for a side-scrolling game: a neon city skyline at night, layered tall towers with glowing magenta and cyan sign panels without readable letters, light rain haze, a distant radio relay tower with blinking red lights, dark indigo sky #0d0b1f fading to violet #2a1850 near the horizon. Painted 2D style, quiet and dark so characters stand out. The lower third is darker and empty for the play area. No characters, no text, no logos, no watermark.
+```
