@@ -88,10 +88,10 @@
   document.querySelectorAll('.moon').forEach(b => b.addEventListener('click', () => {
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  let story = 0, diff = 'normal';
+  let story = 0, diff = 'nightmare';
   try {
     story = [0, 1, 2].includes(+localStorage.getItem('nighttail.story')) ? +localStorage.getItem('nighttail.story') : 0;
-    diff = NT.DIFFS[localStorage.getItem('nighttail.diff')] ? localStorage.getItem('nighttail.diff') : 'normal';
+    diff = NT.DIFFS[localStorage.getItem('nighttail.diff')] ? localStorage.getItem('nighttail.diff') : 'nightmare';
   } catch (_) {}
   const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
   document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {

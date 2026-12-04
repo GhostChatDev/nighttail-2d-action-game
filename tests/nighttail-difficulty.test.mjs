@@ -1,4 +1,4 @@
-// Difficulty: Nightmare is the title default, adds spikes that grow per area, tougher foes and a 5x boss.
+// Difficulty: Normal is the rules default; the title selects Nightmare for a fresh run.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
