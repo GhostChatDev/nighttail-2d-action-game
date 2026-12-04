@@ -18,6 +18,24 @@ Reference: `nighttail/art/reference.jpg`.
 - Cool cyan rims and violet shadows; background quieter than combat silhouettes.
 - Touch controls below the canvas rather than over the player on narrow phones.
 
+## Stories and combat animation
+- Story 0: Dawn Caravan is first; Story 1: The Hollow Crown and Story 2: Neon Relay follow.
+- Difficulty: Normal (five hearts), Hard (three), Nightmare (one; fresh default).
+- Nightmare adds more spikes per area, tougher aware guards and a boss with five times the health.
+- Story and difficulty choices are stored locally; game rules default to Normal without a supplied difficulty.
+- Combat reuses the original local artwork with lightweight 2D animation: run, airborne and three slash phases, with anticipation and follow-through.
+- The optional Blender source was not rendered in this environment; no missing PNG frames are loaded.
+- Arcs, sparks and short afterimages make attacks readable. Reduced motion removes afterimages, shake and flash.
+
+## Story 2: Neon Relay
+Reference: `nighttail/art/s2/reference.jpg`. Same palette tokens, UI and rules.
+- Hero Vela: white-and-pink cyber runner (one pose, `hero-idle`).
+- Foes: baton enforcer (uses the spear rules), pulse drone (uses the bow rules).
+- Boss: the Relay Warden in the Relay Tower arena. Background: neon skyline.
+- Areas: Rain Market, Glass Overpass, Relay Tower. Ending: "The Open Signal".
+- Three beats: Vela shuts down the loyalty broadcast; enforcers and drones guard
+  relays full of stolen voices; the tower is a lifeboat holding the voices.
+
 ## Screens and components
 Title with short skippable story and moon choice; gameplay canvas and HUD;
 area-clear card; pause; settings; defeat; final ending with run statistics.

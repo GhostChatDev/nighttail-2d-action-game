@@ -22,7 +22,7 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
 .card{max-width:440px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;display:grid;gap:16px}
 .card h1{font-size:32px;line-height:1.1;margin:0}.card h2{font-size:20px;margin:0}.card p{margin:0;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.moon[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.moon[aria-pressed=true],.story[aria-pressed=true],.diff[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .stats{font-variant-numeric:tabular-nums;color:var(--text)}
 #pad{display:none;justify-content:space-between;align-items:center;padding:8px 16px;gap:16px;user-select:none;-webkit-user-select:none;touch-action:none}
 #pad .grp{display:grid;grid-template-columns:repeat(3,minmax(44px,56px));gap:8px;min-width:0}
@@ -42,9 +42,24 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
     </div>
     <div class="screen on" id="title"><div class="card">
       <h1>Nighttail</h1>
-      <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
-      <p><b>Trouble:</b> the keep's guards wear stolen village voices, and the great bell will ring them all into the Crown's army.</p>
-      <p><b>Turn:</b> Mira went in on purpose. The guards are the villagers. Every weapon you take back frees a voice.</p>
+      <div class="row"><button class="story" data-story="0" aria-pressed="true">Story 0 · Dawn Caravan</button><button class="story" data-story="1" aria-pressed="false">Story 1 · Hollow Crown</button><button class="story" data-story="2" aria-pressed="false">Story 2 · Neon Relay</button></div>
+      <div data-for-story="1">
+        <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
+        <p><b>Trouble:</b> the keep's guards wear stolen village voices, and the great bell will ring them all into the Crown's army.</p>
+        <p><b>Turn:</b> Mira went in on purpose. The guards are the villagers. Every weapon you take back frees a voice.</p>
+      </div>
+      <div data-for-story="0">
+        <p><b>Setup:</b> before the keep, Rook guards a dawn caravan through Prism Hollow.</p>
+        <p><b>Trouble:</b> masked raiders strip the wagons and drag the light toward a sealed engine.</p>
+        <p><b>Turn:</b> the engine was keeping the sun shut so the Crown could rule the night. Prologue: The Closed Sun.</p>
+      </div>
+      <div data-for-story="2" hidden>
+        <p><b>Setup:</b> Vela, a white-clad signal runner, leaps across Neon Relay's rooftops to shut down the city's loyalty broadcast.</p>
+        <p><b>Trouble:</b> baton enforcers and pulse drones guard the three skyline relays, humming with the stolen voices from Vesper Keep.</p>
+        <p><b>Turn:</b> the Relay Tower isn't a weapon—it's a lifeboat holding the voices until someone breaks the Warden's lock.</p>
+      </div>
+      <div class="row"><button class="diff" data-diff="normal" aria-pressed="false">Normal</button><button class="diff" data-diff="hard" aria-pressed="false">Hard</button><button class="diff" data-diff="nightmare" aria-pressed="true">Nightmare</button></div>
+      <p id="diffText">Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.</p>
       <p>Choose a moon. Pale is the standard route; Blood hits harder.</p>
       <div class="row"><button class="moon" data-moon="pale" aria-pressed="true">Pale Moon</button><button class="moon" data-moon="blood" aria-pressed="false">Blood Moon</button></div>
       <p id="loadMsg">Loading art…</p>
@@ -56,10 +71,22 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
       <label><input type="checkbox" id="calmChk"> Reduce shake and flashes</label>
       <div class="row"><button class="primary" id="resumeBtn">Resume</button><button id="quitBtn">Title</button></div></div></div>
     <div class="screen" id="clear"><div class="card"><h2 id="clearTitle">Area clear</h2><p id="clearText"></p><button class="primary" id="nextBtn">Next area</button></div></div>
-    <div class="screen" id="dead"><div class="card"><h2>Rook falls</h2><p id="deadText">The area restarts from its gate.</p><div class="row"><button class="primary" id="retryBtn">Retry</button><button id="deadQuitBtn">Title</button></div></div></div>
-    <div class="screen" id="ending"><div class="card"><h2>The Hollow Crown</h2>
-      <p>The Bell Regent's bell cracks. Mira reverses the Mercy Engine and the voices go home. Then the keep falls silent.</p>
-      <p>Far over the sea, the broken crown sends one last signal, and something answers.</p>
+    <div class="screen" id="dead"><div class="card"><h2 id="deadTitle">Rook falls</h2><p id="deadText">The area restarts from its gate.</p><div class="row"><button class="primary" id="retryBtn">Retry</button><button id="deadQuitBtn">Title</button></div></div></div>
+    <div class="screen" id="ending"><div class="card">
+      <div data-end-story="1">
+        <h2>The Hollow Crown</h2>
+        <p>The Bell Regent's bell cracks. Mira reverses the Mercy Engine and the voices go home. Then the keep falls silent.</p>
+        <p>Far over the sea, the broken crown sends one last signal, and something answers.</p>
+      </div>
+      <div data-end-story="0" hidden>
+        <h2>The Closed Sun</h2>
+        <p>The Dawn Engine cracks open and the caravan's light spills over the hills. Far off, Vesper Keep's bell begins to toll.</p>
+      </div>
+      <div data-end-story="2" hidden>
+        <h2>The Open Signal</h2>
+        <p>The Relay Warden's lock shatters. Vela opens the skyline dishes and the trapped voices stream free across the neon night.</p>
+        <p>From Vesper Keep to Neon Relay, the sky finally belongs to no crown.</p>
+      </div>
       <p class="stats" id="endStats"></p><button class="primary" id="againBtn">Play again</button></div></div>
   </div>
   <div id="pad" aria-label="Touch controls">
@@ -68,6 +95,7 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
   </div>
 </div>
 <script src="game.js"></script>
+<script src="combat-data.js"></script>
 <script src="floor-tile.js"></script>
 <script src="render.js"></script>
 </body>

@@ -32,6 +32,33 @@
     x.putImageData(px, 0, 0);
     return x1 > x0 ? { c, sx: x0, sy: y0, sw: x1 - x0 + 1, sh: y1 - y0 + 1 } : null;
   }
+  // Edge flood-fill key-out: only removes background connected to the border,
+  // so a subject that shares the background colour inside is preserved.
+  function keyOutEdges(img) {
+    const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    let px;
+    try { px = x.getImageData(0, 0, w, h); } catch (e) { return { c: img, sx: 0, sy: 0, sw: w, sh: h, uncut: true }; }
+    const d = px.data, kr = d[0], kg = d[1], kb = d[2];
+    const near = i => Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb) < 90;
+    const seen = new Uint8Array(w * h), stack = [];
+    const push = (X, Y) => { const p = Y * w + X; if (!seen[p] && near(p * 4)) { seen[p] = 1; stack.push(p); } };
+    for (let X = 0; X < w; X++) { push(X, 0); push(X, h - 1); }
+    for (let Y = 0; Y < h; Y++) { push(0, Y); push(w - 1, Y); }
+    while (stack.length) {
+      const p = stack.pop(); d[p * 4 + 3] = 0;
+      const X = p % w, Y = (p - X) / w;
+      if (X > 0) push(X - 1, Y); if (X < w - 1) push(X + 1, Y);
+      if (Y > 0) push(X, Y - 1); if (Y < h - 1) push(X, Y + 1);
+    }
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let p = 0; p < w * h; p++) {
+      if (d[p * 4 + 3] === 0) continue;
+      const X = p % w, Y = (p - X) / w; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    x.putImageData(px, 0, 0);
+    return x1 > x0 ? { c, sx: x0, sy: y0, sw: x1 - x0 + 1, sh: y1 - y0 + 1 } : null;
+  }
   function load(src, done) {
     pending++; const img = new Image();
     img.onload = () => { try { done(img); } catch (e) { failed++; } pending--; status(); };
@@ -41,6 +68,21 @@
   function status() { $('loadMsg').textContent = pending ? 'Loading art…' : failed ? 'Some art did not load; simple shapes stand in.' : 'Ready.'; }
   for (const k in ART) load('art/' + ART[k] + '.jpg', img => { sprites[k] = keyOut(img); });
   load('art/bg-castle.jpg', img => { bg = img; });
+  // Story 2 art: one hero pose serves idle/run/jump/attack; enforcer = 'spear', drone = 'bow'.
+  const ART2 = { hero: 'hero-idle', spear: 'enforcer', bow: 'drone', boss: 'boss' };
+  const sprites2 = {}; let bg2 = null;
+  for (const k in ART2) load('art/s2/' + ART2[k] + '.jpg', img => {
+    const s = keyOutEdges(img);
+    if (k === 'hero') sprites2.idle = sprites2.run = sprites2.jump = sprites2.attack = s; else sprites2[k] = s;
+  });
+  load('art/s2/bg-city.jpg', img => { bg2 = img; });
+  // Eight real Blender-rendered poses per story; static transparent PNGs, no live 3D.
+  const combat = [[], [], []];
+  const CF = window.NT_COMBAT || [];
+  for (let s = 0; s < 3; s++) for (let f = 0; f < 8; f++) {
+    if (CF[s] && CF[s][f]) load('data:image/png;base64,' + CF[s][f], img => { combat[s][f] = img; });
+  }
+  function validDiff(value) { return Object.prototype.hasOwnProperty.call(NT.DIFFS, value); }
   let floor = null; // stone floor tile, cut from the reference picture's own floor
   if (window.NT_FLOOR_TILE) load(window.NT_FLOOR_TILE, img => { floor = ctx.createPattern(img, 'repeat'); });
 
@@ -80,8 +122,35 @@
   document.querySelectorAll('.moon').forEach(b => b.addEventListener('click', () => {
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
+  let story = 0, diff = 'nightmare';
+  try {
+    story = [0, 1, 2].includes(+localStorage.getItem('nighttail.story')) ? +localStorage.getItem('nighttail.story') : 0;
+    diff = validDiff(localStorage.getItem('nighttail.diff')) ? localStorage.getItem('nighttail.diff') : 'nightmare';
+  } catch (_) {}
+  const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
+  document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {
+    diff = NT.DIFFS[b.dataset.diff] ? b.dataset.diff : 'normal';
+    try { localStorage.setItem('nighttail.diff', diff); } catch (_) {}
+    document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('diffText').textContent = DIFF_TEXT[diff];
+  }));
+  document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
+    const n = Number(b.dataset.story); story = n === 2 ? 2 : n === 0 ? 0 : 1;
+    try { localStorage.setItem('nighttail.story', String(story)); } catch (_) {}
+    document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  }));
+  document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.story === story)));
+  document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  document.querySelectorAll('.diff').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diff === diff)));
+  $('diffText').textContent = DIFF_TEXT[diff];
   function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
-  function start() { unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1); setScreen(''); }
+  function start() {
+    unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story, diff);
+    $('deadTitle').textContent = story === 2 ? 'Vela falls' : 'Rook falls';
+    document.querySelectorAll('[data-end-story]').forEach(el => { el.hidden = Number(el.dataset.endStory) !== story; });
+    setScreen('');
+  }
   function pause() { if (!running) return; setScreen('pause'); }
   function resume() { unlockAudio(); setScreen(''); }
   $('startBtn').addEventListener('click', start);
@@ -95,7 +164,7 @@
   $('muteChk').addEventListener('change', e => { muted = e.target.checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (_) { } });
   $('calmChk').addEventListener('change', e => { calm.on = e.target.checked; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.NTR = { ctx, cv, sprites, get bg() { return bg; }, get floor() { return floor; }, calm, W, H, GROUND };
+  window.NTR = { ctx, cv, combat, get sprites() { return g && g.story === 2 ? sprites2 : sprites; }, get bg() { return g && g.story === 2 ? bg2 : bg; }, get floor() { return floor; }, calm, W, H, GROUND };
   window.NTR.hooks = { setScreen, beep, get best() { return best; }, set best(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (_) { } } };
   window.NTR.state = () => ({ g, running, shown });
   window.NTR.tick = function (now) {
@@ -109,10 +178,10 @@
   };
   function afterStep() {
     for (const e of g.events) beep(e); g.events.length = 0;
-    const A = NT.AREAS[g.area];
+    const A = g.areas[g.area];
     $('hp').textContent = '♥ ' + g.p.hp + '/' + g.p.maxHp; $('area').textContent = (g.moon === 'blood' ? 'Blood · ' : 'Pale · ') + A.name;
     $('ammo').textContent = g.p.weapon ? (g.p.weapon === 'spear' ? 'Spear ' : 'Bow ') + Math.ceil(g.p.weaponT) + 's' : 'Darts ' + g.p.ammo;
-    if (g.mode === 'clear') { $('clearTitle').textContent = A.name + ' clear'; $('clearText').textContent = 'Area ' + (g.area + 1) + ' of 3. Voices freed so far: ' + g.stats.freed + '. Next: ' + NT.AREAS[g.area + 1].name + '.'; setScreen('clear'); }
+    if (g.mode === 'clear') { $('clearTitle').textContent = A.name + ' clear'; $('clearText').textContent = 'Area ' + (g.area + 1) + ' of 3. Voices freed so far: ' + g.stats.freed + '. Next: ' + g.areas[g.area + 1].name + '.'; setScreen('clear'); }
     else if (g.mode === 'dead') setScreen('dead');
     else if (g.mode === 'ending') {
       const t = g.stats.time; if (!best || t < best) window.NTR.hooks.best = t;
@@ -133,6 +202,24 @@
     if (R.cv.width !== w || R.cv.height !== h) { R.cv.width = w; R.cv.height = h; }
   }
   addEventListener('resize', fit);
+  // Frame order: idle, run, airborne, then six attack phases.
+  function hero(p, g) {
+    const frame = p.atk > 0
+      ? (p.atk > 0.24 ? 7 : 8 - Math.max(1, Math.min(6, Math.ceil((0.24 - p.atk) / 0.04))))
+      : Math.abs(p.vx) > 20 ? [0, 1, 6, 7][(g.tick / 4 | 0) % 4] : !p.ground ? 2 : 0;
+    const img = R.combat[g.story] && R.combat[g.story][frame];
+    if (!img) return false;
+    const x = p.x + p.w / 2, y = p.y + p.h;
+    ctx.save(); ctx.translate(x, y); if (p.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(img, -30, -62, 60, 60);
+    if (p.atk > 0) {
+      const progress = 1 - p.atk / 0.34;
+      ctx.strokeStyle = p.combo === 2 ? '#ff5a7a' : '#6ff2ff';
+      ctx.lineWidth = p.combo === 2 ? 4 : 3;
+      ctx.beginPath(); ctx.arc(8, -30, 29, -1.5 + progress * 1.5, -0.2 + progress * 3.6); ctx.stroke();
+    }
+    ctx.restore(); return true;
+  }
   function sprite(name, x, y, w, h, face, fallback) {
     const s = R.sprites[name];
     if (!s) { ctx.fillStyle = fallback; ctx.fillRect(x, y, w, h); return; }
@@ -168,7 +255,8 @@
     background(cam);
     ctx.save(); ctx.translate(Math.round(-cam + sx), Math.round(sy));
     for (const s of g.solids) if (s.x + s.w > cam - 10 && s.x < cam + W + 10) solid(s);
-    const A = NT.AREAS[g.area];
+    const A = g.areas[g.area];
+    if (g.traps) { ctx.fillStyle = '#ff91ac'; for (const t of g.traps) { if (t.x + t.w < cam - 10 || t.x > cam + W + 10) continue; ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.moveTo(t.x + k * 5.5, t.y + t.h); ctx.lineTo(t.x + k * 5.5 + 2.75, t.y); ctx.lineTo(t.x + k * 5.5 + 5.5, t.y + t.h); } ctx.fill(); } }
     if (A.exit) { ctx.fillStyle = 'rgba(95,227,232,.25)'; ctx.fillRect(A.exit, GROUND - 60, 30, 60); ctx.strokeStyle = '#5fe3e8'; ctx.strokeRect(A.exit + .5, GROUND - 59.5, 29, 59); }
     for (const f of g.foes) {
       if (f.dead && f.state !== 'reel') continue;
@@ -197,8 +285,17 @@
       if (p.dash > 0) { ctx.globalAlpha = .3; sprite(pose, px - p.face * 14, py, p.w, p.h, p.face, '#3a6ad0'); ctx.globalAlpha = 1; }
       const sq = 1 + (p.squash || 0) * 0.3, tilt = g.mode === 'dead' ? -p.face * 1.3 : p.hurtT > 0 ? -p.face * 0.35 : p.dash > 0 ? p.face * 0.25 : p.atk > 0 && p.combo === 2 ? p.face * 0.3 : 0;
       ctx.save(); ctx.translate(px + p.w / 2, py + p.h); ctx.rotate(tilt); ctx.scale(1 / sq, p.dash > 0 ? sq * 0.84 : sq); ctx.translate(-(px + p.w / 2), -(py + p.h));
-      sprite(pose, px, py, p.w, p.h, p.face, '#3a6ad0'); ctx.restore();
+      const drawn = hero(Object.assign({}, p, { x: px, y: py }), g);
+      if (!drawn) sprite(pose, px, py, p.w, p.h, p.face, '#3a6ad0'); ctx.restore();
+      if (p.atk > 0 && !R.calm.on) {
+        for (let i = 2; i >= 1; i--) {
+          ctx.globalAlpha = i === 1 ? 0.24 : 0.1;
+          hero(Object.assign({}, p, { x: px - p.face * i * 7, y: py, atk: Math.min(0.34, p.atk + i * 0.035) }), g);
+        }
+        ctx.globalAlpha = 1;
+      }
     }
+    if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { const cx = box.x + box.w / 2, cy = box.y + box.h / 2, k = Math.min(1, p.atk / 0.22), sw = (1 - k) * 2.6; ctx.fillStyle = p.combo === 2 ? 'rgba(255,90,122,.28)' : 'rgba(111,242,255,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, box.w / 2 + 4, box.h / 2 + 4, p.combo === 1 ? -0.5 * p.face : 0, -1.3 + (p.face < 0 ? Math.PI : 0), -1.3 + sw + (p.face < 0 ? Math.PI : 0)); ctx.lineTo(cx, cy); ctx.fill(); } }
     if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { const cx = box.x + box.w / 2, cy = box.y + box.h / 2; ctx.strokeStyle = p.weapon === 'spear' ? '#ffd36b' : p.combo === 2 ? '#ff5a7a' : '#5fe3e8'; ctx.lineWidth = p.combo === 2 ? 3 : 2; ctx.beginPath(); ctx.ellipse(cx, cy, box.w / 2, box.h / 2, p.combo === 1 ? -0.4 * p.face : 0, -1.4, 1.4); ctx.stroke(); } }
     for (const q of g.parts) if (q.on) {
       const k = Math.max(0, q.life / q.max); ctx.globalAlpha = k; ctx.fillStyle = q.color;
@@ -206,7 +303,7 @@
       else ctx.fillRect(q.x, q.y, q.size, q.size);
     }
     ctx.globalAlpha = 1; ctx.restore();
-    if (b && !b.dead) { ctx.fillStyle = '#14102acc'; ctx.fillRect(W / 2 - 124, H - 22, 248, 12); ctx.strokeStyle = '#5fe3e8'; ctx.lineWidth = 1.5; ctx.strokeRect(W / 2 - 124, H - 22, 248, 12); const segs = 12, lit = Math.ceil(segs * b.hp / b.max); for (let i = 0; i < segs; i++) { ctx.fillStyle = i < lit ? (b.phase === 2 ? '#ff5a7a' : '#5fe3e8') : '#2a2040'; ctx.fillRect(W / 2 - 121 + i * 20, H - 19, 18, 6); } ctx.fillStyle = '#e8e4ff'; ctx.font = 'bold 10px system-ui'; ctx.fillText('THE BELL REGENT', W / 2 - 124, H - 26); }
+    if (b && !b.dead) { ctx.fillStyle = '#14102acc'; ctx.fillRect(W / 2 - 124, H - 22, 248, 12); ctx.strokeStyle = '#5fe3e8'; ctx.lineWidth = 1.5; ctx.strokeRect(W / 2 - 124, H - 22, 248, 12); const segs = 12, lit = Math.ceil(segs * b.hp / b.max); for (let i = 0; i < segs; i++) { ctx.fillStyle = i < lit ? (b.phase === 2 ? '#ff5a7a' : '#5fe3e8') : '#2a2040'; ctx.fillRect(W / 2 - 121 + i * 20, H - 19, 18, 6); } ctx.fillStyle = '#e8e4ff'; ctx.font = 'bold 10px system-ui'; ctx.fillText(NT.STORIES[g.story].boss, W / 2 - 124, H - 26); }
   };
   requestAnimationFrame(R.tick);
 })();

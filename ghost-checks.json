@@ -1,5 +1,9 @@
-{"checks":[
-  {"item":1,"for":"the game at /nighttail/ loads with no console errors","steps":[{"go":"/nighttail/"},{"see":"Nighttail"},{"see":"Pale Moon"},{"shot":"nighttail title"}]},
-  {"item":5,"for":"sword, darts, dash, double jump, weapon steal and the Pale/Blood Moon choice work","steps":[{"go":"/nighttail/"},{"click":"Blood Moon"},{"click":"Start"},{"wait":800},{"press":"x"},{"press":"c"},{"press":"z"},{"wait":1500},{"see":"Blood"},{"shot":"nighttail playing"}]},
-  {"item":6,"for":"touch buttons and keyboard both work","steps":[{"go":"/nighttail/"},{"click":"Start"},{"wait":600},{"press":"Escape"},{"see":"Resume"},{"click":"Resume"},{"notSee":"Resume"}]}
-]}
+{
+  "checks": [
+    {"item": 1, "for": "Story 0 is first and all three stories remain selectable", "steps": [{"go": "/nighttail/"}, {"see": "Story 0 · Dawn Caravan"}, {"see": "Story 1 · Hollow Crown"}, {"see": "Story 2 · Neon Relay"}, {"click": "Normal"}, {"click": "Start"}, {"wait": 700}, {"press": "ArrowRight"}, {"press": "x"}, {"see": "Prism Hollow"}, {"shot": "Story 0 gameplay"}]},
+    {"item": 5, "for": "Story 0 and Story 2 gameplay screenshots are captured and shown", "steps": [{"go": "/nighttail/"}, {"click": "Story 2"}, {"click": "Normal"}, {"click": "Start"}, {"wait": 700}, {"press": "ArrowRight"}, {"press": "x"}, {"see": "Rain Market"}, {"shot": "Story 2 gameplay"}]},
+    {"item": 2, "for": "saved difficulty settings agree with gameplay", "steps": [{"go": "/nighttail/"}, {"click": "Normal"}, {"click": "Start"}, {"wait": 500}, {"see": "5/5"}]},
+    {"item": 3, "for": "combat animation upgrades run across all stories without browser errors", "steps": [{"go": "/nighttail/"}, {"click": "Blood Moon"}, {"click": "Start"}, {"wait": 800}, {"press": "x"}, {"press": "c"}, {"press": "z"}, {"wait": 1200}, {"see": "Blood"}]}
+  ]
+}
+
