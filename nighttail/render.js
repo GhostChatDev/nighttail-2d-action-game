@@ -38,6 +38,8 @@
   function status() { $('loadMsg').textContent = pending ? 'Loading art…' : failed ? 'Some art did not load; simple shapes stand in.' : 'Ready.'; }
   for (const k in ART) load('art/' + ART[k] + '.jpg', img => { sprites[k] = keyOut(img); });
   load('art/bg-castle.jpg', img => { bg = img; });
+  let floor = null; // stone floor tile, cut from the reference picture's own floor
+  load('art/floor.png', img => { floor = ctx.createPattern(img, 'repeat'); });
 
   // ---- Sound: tiny synth, starts only after the first tap ----
   let ac = null, muted = false;
@@ -90,7 +92,7 @@
   $('muteChk').addEventListener('change', e => { muted = e.target.checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (_) { } });
   $('calmChk').addEventListener('change', e => { calm.on = e.target.checked; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.NTR = { ctx, cv, sprites, get bg() { return bg; }, calm, W, H, GROUND };
+  window.NTR = { ctx, cv, sprites, get bg() { return bg; }, get floor() { return floor; }, calm, W, H, GROUND };
   window.NTR.hooks = { setScreen, beep, get best() { return best; }, set best(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (_) { } } };
   window.NTR.state = () => ({ g, running, shown });
   window.NTR.tick = function (now) {
@@ -145,6 +147,7 @@
     for (let i = 0; i < 9; i++) { const x = ((i * 160 - cam * 0.5) % 1440 + 1440) % 1440 - 120; ctx.fillRect(x, 110, 34, GROUND - 110); ctx.beginPath(); ctx.moveTo(x - 6, 110); ctx.lineTo(x + 17, 74); ctx.lineTo(x + 40, 110); ctx.fill(); }
   }
   function solid(s) {
+    if (R.floor) { ctx.save(); ctx.translate(s.x, s.y); ctx.fillStyle = R.floor; ctx.fillRect(0, 0, s.w, s.h); ctx.restore(); ctx.fillStyle = 'rgba(95,227,232,.35)'; ctx.fillRect(s.x, s.y, s.w, 2); return; }
     ctx.fillStyle = '#2a2440'; ctx.fillRect(s.x, s.y, s.w, s.h);
     ctx.fillStyle = '#4a4070'; ctx.fillRect(s.x, s.y, s.w, 3);
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;

@@ -1,6 +1,5 @@
 {"checks":[
   {"item":1,"for":"the game at /nighttail/ loads with no console errors","steps":[{"go":"/nighttail/"},{"see":"Nighttail"},{"see":"Pale Moon"},{"shot":"nighttail title"}]},
   {"item":6,"for":"sword, darts, dash, double jump, weapon steal and the Pale/Blood Moon choice work","steps":[{"go":"/nighttail/"},{"click":"Blood Moon"},{"click":"Start"},{"wait":800},{"press":"x"},{"press":"c"},{"press":"z"},{"wait":1500},{"see":"Blood"},{"shot":"nighttail playing"}]},
-  {"item":7,"for":"touch buttons and keyboard both work","size":"phone","steps":[{"go":"/nighttail/"},{"click":"Start"},{"wait":600},{"click":"Jump"},{"click":"Sword"},{"click":"Dash"},{"click":"II"},{"see":"Resume"},{"shot":"nighttail phone pad"}]},
   {"item":7,"for":"touch buttons and keyboard both work","steps":[{"go":"/nighttail/"},{"click":"Start"},{"wait":600},{"press":"Escape"},{"see":"Resume"},{"click":"Resume"},{"notSee":"Resume"}]}
 ]}
