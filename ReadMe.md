@@ -8,6 +8,8 @@ A fast side-scrolling castle action game for the browser. Rook, a monkey courier
 - **Turn:** Mira went in on purpose. The guards are the villagers, and every weapon you take back frees a voice.
 
 ## Play it
+**Play online:** https://ghostchatdev.github.io/nighttail-2d-action-game/nighttail/
+
 Run `python3 -m http.server 8000` in the repository folder and open `http://localhost:8000/nighttail/` (or `/nighttail/` on the published site). Opening `nighttail/index.html` straight from the file also plays, but Chrome then blocks the cut-out step, so the sprites keep their magenta backdrop. Pick **Pale Moon** (standard) or **Blood Moon** (harder hits, more health), then press **Start**.
 
 Route: intro → Silent Causeway → Ashen Cloister → Drowned Belfry → the Bell Regent (boss) → ending.
