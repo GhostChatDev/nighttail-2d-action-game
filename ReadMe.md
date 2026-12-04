@@ -16,7 +16,7 @@ Pick **Story 0: Dawn Caravan** (first), **Story 1: The Hollow Crown**, or **Stor
 
 Choose **Normal** (five hearts), **Hard** (three hearts and tougher guards), or **Nightmare** (one heart, more spikes and a boss with five times the health). A fresh title screen selects Nightmare; the game rules still use Normal when no difficulty is supplied.
 
-All three stories use original Blender-rendered 2D combat frames: a run cycle, airborne pose and six-stage slash with readable arcs and afterimages. These are lightweight transparent PNGs, not a live 3D engine, so play needs no WebGL. Rebuild them with `blender-python design/render_combat.py`. Reduced motion disables afterimages, shake and flashes.
+All three stories use web-friendly procedural combat animation: a run cycle, airborne pose and three distinct slash phases with readable arcs, follow-through and afterimages. The existing original artwork is transformed on the 2D canvas; there is no live 3D engine or WebGL work. `design/render_combat.py` is an optional experimental Blender exporter, but its PNG frames were not rendered in this environment and the game does not request them. Reduced motion disables afterimages, shake and flashes.
 
 ## Play it
 **Play online:** https://ghostchatdev.github.io/nighttail-2d-action-game/nighttail/

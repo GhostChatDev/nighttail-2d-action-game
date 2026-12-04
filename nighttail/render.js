@@ -49,9 +49,8 @@
     if (k === 'hero') sprites2.idle = sprites2.run = sprites2.jump = sprites2.attack = s; else sprites2[k] = s;
   });
   load('art/s2/bg-city.jpg', img => { bg2 = img; });
-  // Blender-rendered 2D frames: no live 3D renderer, WebGL or device GPU work.
+  // Web-friendly animation reuses the local art; no live 3D, WebGL or missing-frame requests.
   const combat = [[], [], []];
-  for (let s = 0; s < 3; s++) for (let f = 0; f < 8; f++) load(`art/combat/story${s}-${String(f).padStart(2, '0')}.png`, img => { combat[s][f] = img; });
   let floor = null; // stone floor tile, cut from the reference picture's own floor
   if (window.NT_FLOOR_TILE) load(window.NT_FLOOR_TILE, img => { floor = ctx.createPattern(img, 'repeat'); });
 
@@ -213,10 +212,22 @@
     for (let x = s.x; x < s.x + s.w; x += 24) { ctx.beginPath(); ctx.moveTo(x + .5, s.y + 3); ctx.lineTo(x + .5, s.y + Math.min(s.h, 40)); ctx.stroke(); }
   }
   function hero(p, g) {
-    const frame = p.atk > 0 ? (p.atk > 0.24 ? 7 : p.atk > 0.18 ? 6 : p.atk > 0.14 ? 5 : p.atk > 0.08 ? 4 : p.atk > 0.04 ? 3 : 2) : !p.ground ? 12 : Math.abs(p.vx) > 20 ? 8 + ((g.t * 14) | 0) % 4 : 0;
-    const img = combat[g.story][frame]; if (!img) return false;
+    const s = R.sprites[p.atk > 0 ? 'attack' : !p.ground ? 'jump' : Math.abs(p.vx) > 20 ? 'run' : 'idle'];
+    if (!s) return false;
+    const run = !p.ground || Math.abs(p.vx) < 20 ? 0 : Math.sin(g.tick * 0.48);
+    const phase = p.atk > 0 ? 1 - p.atk / 0.34 : 0;
+    const h = p.h * 1.5, w = h * s.sw / s.sh;
+    const tilt = p.atk > 0 ? (p.combo === 0 ? -0.45 + phase * 1.2 : p.combo === 1 ? 0.65 - phase * 1.3 : -0.9 + phase * 2.1) : run * 0.07;
     ctx.save(); ctx.translate(p.x + p.w / 2, p.y + p.h); if (p.face < 0) ctx.scale(-1, 1);
-    ctx.drawImage(img, -30, -62, 60, 60); ctx.restore(); return true;
+    ctx.rotate(tilt); ctx.translate(run * 2, Math.abs(run) * 1.5);
+    ctx.drawImage(s.c, s.sx, s.sy, s.sw, s.sh, -w / 2, -h, w, h);
+    if (p.atk > 0) {
+      ctx.strokeStyle = p.combo === 2 ? '#ff91ac' : '#6ff2ff'; ctx.lineWidth = p.combo === 2 ? 5 : 3;
+      ctx.lineCap = 'round'; ctx.beginPath();
+      const base = p.combo === 1 ? 0.5 : -1.8;
+      ctx.arc(7, -25, p.combo === 2 ? 39 : 31, base + phase * 1.4, base + phase * (p.combo === 2 ? 5.2 : 3.7)); ctx.stroke();
+    }
+    ctx.restore(); return true;
   }
   R.draw = function (g, a) {
     fit();
@@ -263,8 +274,10 @@
       const drawn = hero(Object.assign({}, p, { x: px, y: py }), g);
       if (!drawn) sprite(pose, px, py, p.w, p.h, p.face, '#3a6ad0'); ctx.restore();
       if (p.atk > 0 && !R.calm.on) {
-        const gh = combat[g.story][2];
-        for (let i = 1; i <= 2; i++) if (gh) { ctx.globalAlpha = i === 1 ? 0.22 : 0.1; ctx.drawImage(gh, px - p.face * 9 * i - 30, py + p.h - 62, 60, 60); }
+        for (let i = 2; i >= 1; i--) {
+          ctx.globalAlpha = i === 1 ? 0.24 : 0.1;
+          hero(Object.assign({}, p, { x: px - p.face * i * 7, y: py, atk: Math.min(0.34, p.atk + i * 0.035) }), g);
+        }
         ctx.globalAlpha = 1;
       }
     }

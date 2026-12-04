@@ -23,7 +23,8 @@ Reference: `nighttail/art/reference.jpg`.
 - Difficulty: Normal (five hearts), Hard (three), Nightmare (one; fresh default).
 - Nightmare adds more spikes per area, tougher aware guards and a boss with five times the health.
 - Story and difficulty choices are stored locally; game rules default to Normal without a supplied difficulty.
-- Combat uses original Blender-rendered transparent PNG frames, not live WebGL: run, airborne and six slash phases.
+- Combat reuses the original local artwork with lightweight 2D animation: run, airborne and three slash phases, with anticipation and follow-through.
+- The optional Blender source was not rendered in this environment; no missing PNG frames are loaded.
 - Arcs, sparks and short afterimages make attacks readable. Reduced motion removes afterimages, shake and flash.
 
 ## Story 2: Neon Relay
