@@ -17,6 +17,20 @@
       solids: [seg(0, 400), block(460, 200, 60, 12), seg(580, 300), block(940, 196, 60, 12), seg(1060, 690)],
       foes: [['bow', 330], ['spear', 700], ['bow', 840], ['spear', 1150]] }
   ];
+  // Story 2: Neon Relay. Same rules; 'spear' = baton enforcer, 'bow' = pulse drone.
+  const AREAS2 = [
+    { name: 'Rain Market', width: 1550, exit: 1510,
+      solids: [seg(0, 560), seg(620, 380), seg(1060, 490), block(340, 184, 80, 12), block(820, 182, 80, 12)],
+      foes: [['spear', 440], ['bow', 900], ['spear', 1200]] },
+    { name: 'Glass Overpass', width: 1700, exit: 1660,
+      solids: [seg(0, 480), seg(540, 360), block(660, 192, 32, 38), seg(960, 360), seg(1380, 320),
+        block(1100, 182, 90, 12), block(1500, 192, 32, 38)],
+      foes: [['bow', 380], ['spear', 820], ['bow', 1150], ['spear', 1260], ['spear', 1600]] },
+    { name: 'Relay Tower', width: 1750, arena: 1270,
+      solids: [seg(0, 420), block(480, 200, 60, 12), seg(600, 300), block(960, 196, 60, 12), seg(1080, 670)],
+      foes: [['spear', 340], ['bow', 760], ['spear', 1160]] }
+  ];
+  const STORIES = { 1: { areas: AREAS, boss: 'THE BELL REGENT' }, 2: { areas: AREAS2, boss: 'THE RELAY WARDEN' } };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -45,8 +59,9 @@
     }
     return null;
   }
-  function create(moon, seed) {
-    const g = { moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
+  function create(moon, seed, story) {
+    const st = story === 2 ? 2 : 1;
+    const g = { story: st, areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
       stats: { time: 0, kills: 0, freed: 0, steals: 0, deaths: 0 }, trauma: 0, freeze: 0, cam: 0, pcam: 0, tick: 0 };
     makePools(g); loadArea(g, 0); return g;
   }
@@ -55,7 +70,7 @@
     return { kind, x, y: GROUND - 30, px: x, py: GROUND - 30, w: 18, h: 30, vx: 0, face: -1, hp, max: hp, state: 'walk', t: 0, dead: false, lastHit: -1, flash: 0, armed: true };
   }
   function loadArea(g, i) {
-    const A = AREAS[i];
+    const A = g.areas[i];
     g.area = i; g.mode = 'play'; g.locked = false; g.boss = null; g.endT = 0;
     g.solids = A.solids.map(s => ({ x: s[0], y: s[1], w: s[2], h: s[3] }));
     g.foes = A.foes.map(f => makeFoe(g, f[0], f[1]));
@@ -112,7 +127,7 @@
     }
     return false;
   }
-  root.NT_parts = { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
+  root.NT_parts = { STEP, GROUND, VIEW_W, VIEW_H, GRAV, RUN, JUMP, DASH, BUF, AREAS, AREAS2, STORIES, clamp, overlap, rnd, emit, fire, create, loadArea, moveBody, hurtPlayer, weakened, damageFoe, damageBoss, swordBox, trySteal };
 })(typeof window !== 'undefined' ? window : globalThis);
 (function (root) {
   'use strict';
@@ -149,7 +164,7 @@
     }
     const fall = p.vy, was = moveBody(g, p, dt);
     if (!was && p.ground && fall > 200) { p.squash = 0.25; emit(g, p.x + 8, p.y + p.h, '#c4b9da', 5, 60); g.events.push('land'); }
-    const A = AREAS[g.area], minX = g.locked ? A.arena : 0;
+    const A = g.areas[g.area], minX = g.locked ? A.arena : 0;
     p.x = clamp(p.x, minX, A.width - p.w);
     if (p.ground && p.under && p.under.y === GROUND && p.x > p.under.x + 10 && p.x + p.w < p.under.x + p.under.w - 10) p.safeX = p.x;
     if (p.y > VIEW_H + 40) {
@@ -192,14 +207,14 @@
     }
   }
   function spawnBoss(g) {
-    const A = AREAS[g.area], hp = g.moon === 'blood' ? 40 : 30;
+    const A = g.areas[g.area], hp = g.moon === 'blood' ? 40 : 30;
     g.locked = true; g.solids.push({ x: A.arena - 20, y: 0, w: 20, h: GROUND });
     g.boss = { x: A.width - 120, y: GROUND - 56, px: A.width - 120, py: GROUND - 56, w: 44, h: 56, vx: 0, face: -1, hp, max: hp, phase: 1,
       state: 'idle', t: 1.2, n: 0, flash: 0, lastHit: -1, dead: false };
     g.events.push('boss');
   }
   function updateBoss(g, dt) {
-    const b = g.boss, p = g.p, A = AREAS[g.area];
+    const b = g.boss, p = g.p, A = g.areas[g.area];
     if (!b || b.dead) return;
     b.px = b.x; b.py = b.y; b.flash = Math.max(0, b.flash - dt); b.t -= dt;
     const fast = (b.phase === 2 ? 0.75 : 1) * (g.moon === 'blood' ? 0.85 : 1);
@@ -240,7 +255,7 @@
     for (const k in inp.buf) if (inp.buf[k] > 0) inp.buf[k]--;
     if (g.mode !== 'play') return;
     if (g.freeze > 0) { g.freeze--; return; }
-    const dt = STEP, p = g.p, A = AREAS[g.area];
+    const dt = STEP, p = g.p, A = g.areas[g.area];
     g.tick++; g.stats.time += dt; p.px = p.x; p.py = p.y; g.pcam = g.cam;
     for (const s of g.shots) { s.px = s.x; s.py = s.y; }
     updatePlayer(g, inp, dt); if (g.mode !== 'play') return;
@@ -253,13 +268,13 @@
     if (A.exit && p.x >= A.exit) { g.mode = 'clear'; g.events.push('clear'); }
     if (g.boss && g.boss.dead) { g.endT -= dt; if (g.endT <= 0) { g.mode = 'ending'; g.events.push('ending'); } }
   }
-  function nextArea(g) { if (g.area < AREAS.length - 1) loadArea(g, g.area + 1); }
+  function nextArea(g) { if (g.area < g.areas.length - 1) loadArea(g, g.area + 1); }
   // Reaching the boss arena is a checkpoint: a retry starts at the arena gate with full health.
   function retry(g) {
     const atBoss = !!g.boss; loadArea(g, g.area);
-    if (atBoss) { const A = AREAS[g.area]; g.p.x = g.p.px = g.p.safeX = A.arena + 70; g.cam = g.pcam = A.arena - 20; g.foes.length = 0; spawnBoss(g); }
+    if (atBoss) { const A = g.areas[g.area]; g.p.x = g.p.px = g.p.safeX = A.arena + 70; g.cam = g.pcam = A.arena - 20; g.foes.length = 0; spawnBoss(g); }
   }
-  const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
+  const api = { STEP, GROUND, VIEW_W, VIEW_H, AREAS, AREAS2: N.AREAS2, STORIES: N.STORIES, create, step, nextArea, retry, makeInput, press, weakened, swordBox };
   root.NT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

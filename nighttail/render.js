@@ -41,6 +41,14 @@
   function status() { $('loadMsg').textContent = pending ? 'Loading art…' : failed ? 'Some art did not load; simple shapes stand in.' : 'Ready.'; }
   for (const k in ART) load('art/' + ART[k] + '.jpg', img => { sprites[k] = keyOut(img); });
   load('art/bg-castle.jpg', img => { bg = img; });
+  // Story 2 art: one hero pose serves idle/run/jump/attack; enforcer = 'spear', drone = 'bow'.
+  const ART2 = { hero: 'hero-idle', spear: 'enforcer', bow: 'drone', boss: 'boss' };
+  const sprites2 = {}; let bg2 = null;
+  for (const k in ART2) load('art/s2/' + ART2[k] + '.jpg', img => {
+    const s = keyOut(img);
+    if (k === 'hero') sprites2.idle = sprites2.run = sprites2.jump = sprites2.attack = s; else sprites2[k] = s;
+  });
+  load('art/s2/bg-city.jpg', img => { bg2 = img; });
   let floor = null; // stone floor tile, cut from the reference picture's own floor
   if (window.NT_FLOOR_TILE) load(window.NT_FLOOR_TILE, img => { floor = ctx.createPattern(img, 'repeat'); });
 
@@ -80,8 +88,19 @@
   document.querySelectorAll('.moon').forEach(b => b.addEventListener('click', () => {
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
+  let story = 1;
+  document.querySelectorAll('.story').forEach(b => b.addEventListener('click', () => {
+    story = Number(b.dataset.story) === 2 ? 2 : 1;
+    document.querySelectorAll('.story').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-for-story]').forEach(el => { el.hidden = Number(el.dataset.forStory) !== story; });
+  }));
   function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
-  function start() { unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1); setScreen(''); }
+  function start() {
+    unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1, story);
+    $('deadTitle').textContent = story === 2 ? 'Vela falls' : 'Rook falls';
+    document.querySelectorAll('[data-end-story]').forEach(el => { el.hidden = Number(el.dataset.endStory) !== story; });
+    setScreen('');
+  }
   function pause() { if (!running) return; setScreen('pause'); }
   function resume() { unlockAudio(); setScreen(''); }
   $('startBtn').addEventListener('click', start);
@@ -95,7 +114,7 @@
   $('muteChk').addEventListener('change', e => { muted = e.target.checked; try { localStorage.setItem('nighttail.mute', muted ? '1' : '0'); } catch (_) { } });
   $('calmChk').addEventListener('change', e => { calm.on = e.target.checked; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  window.NTR = { ctx, cv, sprites, get bg() { return bg; }, get floor() { return floor; }, calm, W, H, GROUND };
+  window.NTR = { ctx, cv, get sprites() { return g && g.story === 2 ? sprites2 : sprites; }, get bg() { return g && g.story === 2 ? bg2 : bg; }, get floor() { return floor; }, calm, W, H, GROUND };
   window.NTR.hooks = { setScreen, beep, get best() { return best; }, set best(v) { best = v; try { localStorage.setItem('nighttail.best', String(v)); } catch (_) { } } };
   window.NTR.state = () => ({ g, running, shown });
   window.NTR.tick = function (now) {
@@ -168,7 +187,7 @@
     background(cam);
     ctx.save(); ctx.translate(Math.round(-cam + sx), Math.round(sy));
     for (const s of g.solids) if (s.x + s.w > cam - 10 && s.x < cam + W + 10) solid(s);
-    const A = NT.AREAS[g.area];
+    const A = g.areas[g.area];
     if (A.exit) { ctx.fillStyle = 'rgba(95,227,232,.25)'; ctx.fillRect(A.exit, GROUND - 60, 30, 60); ctx.strokeStyle = '#5fe3e8'; ctx.strokeRect(A.exit + .5, GROUND - 59.5, 29, 59); }
     for (const f of g.foes) {
       if (f.dead && f.state !== 'reel') continue;
@@ -206,7 +225,7 @@
       else ctx.fillRect(q.x, q.y, q.size, q.size);
     }
     ctx.globalAlpha = 1; ctx.restore();
-    if (b && !b.dead) { ctx.fillStyle = '#14102acc'; ctx.fillRect(W / 2 - 124, H - 22, 248, 12); ctx.strokeStyle = '#5fe3e8'; ctx.lineWidth = 1.5; ctx.strokeRect(W / 2 - 124, H - 22, 248, 12); const segs = 12, lit = Math.ceil(segs * b.hp / b.max); for (let i = 0; i < segs; i++) { ctx.fillStyle = i < lit ? (b.phase === 2 ? '#ff5a7a' : '#5fe3e8') : '#2a2040'; ctx.fillRect(W / 2 - 121 + i * 20, H - 19, 18, 6); } ctx.fillStyle = '#e8e4ff'; ctx.font = 'bold 10px system-ui'; ctx.fillText('THE BELL REGENT', W / 2 - 124, H - 26); }
+    if (b && !b.dead) { ctx.fillStyle = '#14102acc'; ctx.fillRect(W / 2 - 124, H - 22, 248, 12); ctx.strokeStyle = '#5fe3e8'; ctx.lineWidth = 1.5; ctx.strokeRect(W / 2 - 124, H - 22, 248, 12); const segs = 12, lit = Math.ceil(segs * b.hp / b.max); for (let i = 0; i < segs; i++) { ctx.fillStyle = i < lit ? (b.phase === 2 ? '#ff5a7a' : '#5fe3e8') : '#2a2040'; ctx.fillRect(W / 2 - 121 + i * 20, H - 19, 18, 6); } ctx.fillStyle = '#e8e4ff'; ctx.font = 'bold 10px system-ui'; ctx.fillText(NT.STORIES[g.story].boss, W / 2 - 124, H - 26); }
   };
   requestAnimationFrame(R.tick);
 })();
