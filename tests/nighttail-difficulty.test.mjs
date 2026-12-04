@@ -8,6 +8,10 @@ const NT = createRequire(import.meta.url)('../nighttail/game.js');
 test('normal stays the rules default; unknown values fall back to normal', () => {
   assert.equal(NT.create('pale', 3, 1).diff, 'normal');
   assert.equal(NT.create('pale', 3, 1, 'bogus').diff, 'normal');
+  assert.equal(NT.create('pale', 3, 1, 'constructor').diff, 'normal');
+  assert.equal(NT.create('pale', 3, 1, 'toString').diff, 'normal');
+  assert.equal(NT.create('pale', 3, 1, 'constructor').p.hp, 5);
+  assert.equal(NT.create('pale', 3, 1, 'constructor').foes[0].hp, 4);
   assert.equal(NT.create('pale', 3, 1).traps.length, 0);
 });
 

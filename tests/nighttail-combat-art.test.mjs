@@ -16,8 +16,11 @@ test('browser exposes combat frames and uses run, jump and six slash phases', ()
   assert.match(r, /window\.NTR = \{ ctx, cv, combat,/);
   assert.match(r, /const img = R\.combat\[g\.story\] && R\.combat\[g\.story\]\[frame\]/);
   assert.match(r, /if \(!img\) return false/);
+  assert.match(r, /String\(f\)\.padStart\(2, '0'\)/);
   assert.match(r, /\[0, 1, 6, 7\]\[\(g\.tick \/ 4 \| 0\) % 4\]/);
-  assert.match(r, /!p\.ground \? 2/);
+  assert.match(r, /!p\.ground \? 2 : 0/);
+  assert.equal(r.indexOf('function hero('), r.lastIndexOf('function hero('), 'one active hero renderer');
+  assert.ok(r.includes('R.combat[g.story][frame]'), 'reads the active story frame');
   assert.match(r, /p\.atk > 0\.24 \? 7/);
   assert.doesNotMatch(r, /THREE|WebGLRenderer|requestAnimationFrame.*hero/);
 });

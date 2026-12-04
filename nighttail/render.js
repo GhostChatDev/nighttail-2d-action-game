@@ -49,8 +49,12 @@
     if (k === 'hero') sprites2.idle = sprites2.run = sprites2.jump = sprites2.attack = s; else sprites2[k] = s;
   });
   load('art/s2/bg-city.jpg', img => { bg2 = img; });
-  // Web-friendly animation reuses the local art; no live 3D, WebGL or missing-frame requests.
+  // Eight real Blender-rendered poses per story; static transparent PNGs, no live 3D.
   const combat = [[], [], []];
+  for (let s = 0; s < 3; s++) for (let f = 0; f < 8; f++) {
+    load('art/combat/story' + s + '-' + String(f).padStart(2, '0') + '.png', img => { combat[s][f] = img; });
+  }
+  function validDiff(value) { return Object.prototype.hasOwnProperty.call(NT.DIFFS, value); }
   let floor = null; // stone floor tile, cut from the reference picture's own floor
   if (window.NT_FLOOR_TILE) load(window.NT_FLOOR_TILE, img => { floor = ctx.createPattern(img, 'repeat'); });
 
@@ -93,7 +97,7 @@
   let story = 0, diff = 'nightmare';
   try {
     story = [0, 1, 2].includes(+localStorage.getItem('nighttail.story')) ? +localStorage.getItem('nighttail.story') : 0;
-    diff = NT.DIFFS[localStorage.getItem('nighttail.diff')] ? localStorage.getItem('nighttail.diff') : 'nightmare';
+    diff = validDiff(localStorage.getItem('nighttail.diff')) ? localStorage.getItem('nighttail.diff') : 'nightmare';
   } catch (_) {}
   const DIFF_TEXT = { normal: 'Normal: five hearts, no spikes, the standard fight.', hard: 'Hard: three hearts, spikes in every area, sharper guards, the boss is 2.5 times tougher.', nightmare: 'Nightmare: one hit kills, spikes multiply every area, guards see you from afar, the boss is five times tougher.' };
   document.querySelectorAll('.diff').forEach(b => b.addEventListener('click', () => {
@@ -210,24 +214,6 @@
     ctx.fillStyle = '#4a4070'; ctx.fillRect(s.x, s.y, s.w, 3);
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;
     for (let x = s.x; x < s.x + s.w; x += 24) { ctx.beginPath(); ctx.moveTo(x + .5, s.y + 3); ctx.lineTo(x + .5, s.y + Math.min(s.h, 40)); ctx.stroke(); }
-  }
-  function hero(p, g) {
-    const s = R.sprites[p.atk > 0 ? 'attack' : !p.ground ? 'jump' : Math.abs(p.vx) > 20 ? 'run' : 'idle'];
-    if (!s) return false;
-    const run = !p.ground || Math.abs(p.vx) < 20 ? 0 : Math.sin(g.tick * 0.48);
-    const phase = p.atk > 0 ? 1 - p.atk / 0.34 : 0;
-    const h = p.h * 1.5, w = h * s.sw / s.sh;
-    const tilt = p.atk > 0 ? (p.combo === 0 ? -0.45 + phase * 1.2 : p.combo === 1 ? 0.65 - phase * 1.3 : -0.9 + phase * 2.1) : run * 0.07;
-    ctx.save(); ctx.translate(p.x + p.w / 2, p.y + p.h); if (p.face < 0) ctx.scale(-1, 1);
-    ctx.rotate(tilt); ctx.translate(run * 2, Math.abs(run) * 1.5);
-    ctx.drawImage(s.c, s.sx, s.sy, s.sw, s.sh, -w / 2, -h, w, h);
-    if (p.atk > 0) {
-      ctx.strokeStyle = p.combo === 2 ? '#ff91ac' : '#6ff2ff'; ctx.lineWidth = p.combo === 2 ? 5 : 3;
-      ctx.lineCap = 'round'; ctx.beginPath();
-      const base = p.combo === 1 ? 0.5 : -1.8;
-      ctx.arc(7, -25, p.combo === 2 ? 39 : 31, base + phase * 1.4, base + phase * (p.combo === 2 ? 5.2 : 3.7)); ctx.stroke();
-    }
-    ctx.restore(); return true;
   }
   R.draw = function (g, a) {
     fit();

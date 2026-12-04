@@ -91,7 +91,7 @@
   }
   function create(moon, seed, story, diff) {
     const st = story === 2 ? 2 : story === 0 ? 0 : 1;
-    const g = { story: st, diff: DIFFS[diff] ? diff : 'normal', areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
+    const g = { story: st, diff: Object.prototype.hasOwnProperty.call(DIFFS, diff) ? diff : 'normal', areas: STORIES[st].areas, moon: moon === 'blood' ? 'blood' : 'pale', mode: 'play', area: 0, seed: seed >>> 0 || 7, events: [],
       stats: { time: 0, kills: 0, freed: 0, steals: 0, deaths: 0 }, trauma: 0, freeze: 0, cam: 0, pcam: 0, tick: 0 };
     makePools(g); loadArea(g, 0); return g;
   }
