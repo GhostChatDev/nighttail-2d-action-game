@@ -128,10 +128,10 @@
   };
   function afterStep() {
     for (const e of g.events) beep(e); g.events.length = 0;
-    const A = NT.AREAS[g.area];
+    const A = g.areas[g.area];
     $('hp').textContent = '♥ ' + g.p.hp + '/' + g.p.maxHp; $('area').textContent = (g.moon === 'blood' ? 'Blood · ' : 'Pale · ') + A.name;
     $('ammo').textContent = g.p.weapon ? (g.p.weapon === 'spear' ? 'Spear ' : 'Bow ') + Math.ceil(g.p.weaponT) + 's' : 'Darts ' + g.p.ammo;
-    if (g.mode === 'clear') { $('clearTitle').textContent = A.name + ' clear'; $('clearText').textContent = 'Area ' + (g.area + 1) + ' of 3. Voices freed so far: ' + g.stats.freed + '. Next: ' + NT.AREAS[g.area + 1].name + '.'; setScreen('clear'); }
+    if (g.mode === 'clear') { $('clearTitle').textContent = A.name + ' clear'; $('clearText').textContent = 'Area ' + (g.area + 1) + ' of 3. Voices freed so far: ' + g.stats.freed + '. Next: ' + g.areas[g.area + 1].name + '.'; setScreen('clear'); }
     else if (g.mode === 'dead') setScreen('dead');
     else if (g.mode === 'ending') {
       const t = g.stats.time; if (!best || t < best) window.NTR.hooks.best = t;
