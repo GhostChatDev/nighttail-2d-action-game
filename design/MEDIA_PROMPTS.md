@@ -64,3 +64,12 @@ A gameplay screen of an original 2D side-scrolling action game set in a neon cit
 ```text
 One slim original cyber fighter in white armor with hot pink glowing trim (#ff4fa3), a short white visor helmet with a pink light, holding a pink energy blade low, standing in a ready idle pose, painted 2D game sprite style with clean outlines, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. Cool cyan rim light. No shadow on the ground, no text, no border, no watermark.
 ```
+
+## nighttail/art/s2/enforcer.jpg
+- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/s2/reference.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+One original armored city enforcer robot, bulky dark grey-violet armor (#3a3550, #7d4dff accents) with a glowing cyan visor and a crackling shock baton raised, walking forward, painted 2D game sprite style with clean outlines, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no watermark.
+```
