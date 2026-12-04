@@ -195,13 +195,18 @@
     const pose = p.atk > 0 ? 'attack' : !p.ground ? 'jump' : Math.abs(p.vx) > 20 ? 'run' : 'idle';
     if (!(p.inv > 0 && Math.floor(g.tick / 4) % 2)) {
       if (p.dash > 0) { ctx.globalAlpha = .3; sprite(pose, px - p.face * 14, py, p.w, p.h, p.face, '#3a6ad0'); ctx.globalAlpha = 1; }
-      const sq = 1 + (p.squash || 0) * 0.3; ctx.save(); ctx.translate(px + p.w / 2, py + p.h); ctx.scale(1 / sq, sq); ctx.translate(-(px + p.w / 2), -(py + p.h));
+      const sq = 1 + (p.squash || 0) * 0.3, tilt = g.mode === 'dead' ? -p.face * 1.3 : p.hurtT > 0 ? -p.face * 0.35 : p.dash > 0 ? p.face * 0.25 : p.atk > 0 && p.combo === 2 ? p.face * 0.3 : 0;
+      ctx.save(); ctx.translate(px + p.w / 2, py + p.h); ctx.rotate(tilt); ctx.scale(1 / sq, p.dash > 0 ? sq * 0.84 : sq); ctx.translate(-(px + p.w / 2), -(py + p.h));
       sprite(pose, px, py, p.w, p.h, p.face, '#3a6ad0'); ctx.restore();
     }
-    if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { ctx.strokeStyle = p.weapon === 'spear' ? '#ffd36b' : '#5fe3e8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2, 0, -1.4, 1.4); ctx.stroke(); } }
-    for (const q of g.parts) if (q.on) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.fillRect(q.x, q.y, q.size, q.size); }
+    if (p.atk > 0) { const box = NT.swordBox ? NT.swordBox(p) : null; if (box) { const cx = box.x + box.w / 2, cy = box.y + box.h / 2; ctx.strokeStyle = p.weapon === 'spear' ? '#ffd36b' : p.combo === 2 ? '#ff5a7a' : '#5fe3e8'; ctx.lineWidth = p.combo === 2 ? 3 : 2; ctx.beginPath(); ctx.ellipse(cx, cy, box.w / 2, box.h / 2, p.combo === 1 ? -0.4 * p.face : 0, -1.4, 1.4); ctx.stroke(); } }
+    for (const q of g.parts) if (q.on) {
+      const k = Math.max(0, q.life / q.max); ctx.globalAlpha = k; ctx.fillStyle = q.color;
+      if (q.size >= 3) { const s = q.size * (0.6 + k * 0.8); ctx.fillRect(q.x - s, q.y - 0.8, s * 2, 1.6); ctx.fillRect(q.x - 0.8, q.y - s, 1.6, s * 2); }
+      else ctx.fillRect(q.x, q.y, q.size, q.size);
+    }
     ctx.globalAlpha = 1; ctx.restore();
-    if (b && !b.dead) { ctx.fillStyle = '#000a'; ctx.fillRect(W / 2 - 120, H - 20, 240, 8); ctx.fillStyle = '#c86bff'; ctx.fillRect(W / 2 - 120, H - 20, 240 * b.hp / b.max, 8); ctx.fillStyle = '#e8e4ff'; ctx.font = '10px system-ui'; ctx.fillText('THE BELL REGENT', W / 2 - 120, H - 24); }
+    if (b && !b.dead) { ctx.fillStyle = '#14102acc'; ctx.fillRect(W / 2 - 124, H - 22, 248, 12); ctx.strokeStyle = '#5fe3e8'; ctx.lineWidth = 1.5; ctx.strokeRect(W / 2 - 124, H - 22, 248, 12); const segs = 12, lit = Math.ceil(segs * b.hp / b.max); for (let i = 0; i < segs; i++) { ctx.fillStyle = i < lit ? (b.phase === 2 ? '#ff5a7a' : '#5fe3e8') : '#2a2040'; ctx.fillRect(W / 2 - 121 + i * 20, H - 19, 18, 6); } ctx.fillStyle = '#e8e4ff'; ctx.font = 'bold 10px system-ui'; ctx.fillText('THE BELL REGENT', W / 2 - 124, H - 26); }
   };
   requestAnimationFrame(R.tick);
 })();
