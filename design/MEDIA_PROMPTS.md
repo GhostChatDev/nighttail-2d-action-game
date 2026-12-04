@@ -37,3 +37,12 @@ The same small monkey courier hero as the reference: same dark blue hooded scarf
 ```text
 The same small monkey courier hero as the reference: same dark blue hooded scarf, brown fur, long curled tail and glowing cyan short sword, same proportions and painted 2D style. Now jumping in mid-air, knees tucked, tail curled up, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. No shadow, no text, no border, no other objects.
 ```
+
+## nighttail/art/rook-attack.jpg
+- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 1:1, reference nighttail/art/rook-idle.jpg
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+The same small monkey courier hero as the reference: same dark blue hooded scarf, brown fur, long curled tail and glowing cyan short sword, same proportions and painted 2D style. Now slashing the sword forward in a wide horizontal swing with a short cyan arc, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. No shadow, no text, no border, no other objects.
+```
