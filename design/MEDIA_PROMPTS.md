@@ -46,3 +46,12 @@ The same small monkey courier hero as the reference: same dark blue hooded scarf
 ```text
 The same small monkey courier hero as the reference: same dark blue hooded scarf, brown fur, long curled tail and glowing cyan short sword, same proportions and painted 2D style. Now slashing the sword forward in a wide horizontal swing with a short cyan arc, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. No shadow, no text, no border, no other objects.
 ```
+
+## nighttail/art/s2/reference.jpg
+- Picture made 2026-12-04 with Nano Banana 2 Lite (google/gemini-3.1-flash-lite-image), aspect 16:9
+- Cost: $0.04
+- Prompt, word for word:
+
+```text
+A gameplay screen of an original 2D side-scrolling action game set in a neon city at night. A slim cyber fighter in white armor with hot pink glowing trim and a pink energy blade stands left of center on a dark metal rooftop walkway, facing right. Ahead of her, one armored enforcer robot with a shock baton and one small hovering surveillance drone with a pink eye. Background: layered neon skyline of tall towers with magenta and cyan signs without readable letters, rain haze, a tall radio relay tower with blinking lights in the distance. Colors: background #0d0b1f, violet #7d4dff, cyan #6ff2ff, pink #ff4fa3, white #f2efff. Cool cyan rim light and violet shadows; the background is darker and quieter than the characters. Side-on camera, 16:9, play happens on the lower third. Small HUD at the top edge: a health bar top left, ammo top right. No readable text, no logos, no watermark.
+```
