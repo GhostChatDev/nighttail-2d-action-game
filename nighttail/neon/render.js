@@ -3,6 +3,26 @@
   'use strict';
   const R = window.NeonRules;
   const C = { bg:'#10102b', purple:'#30204d', cyan:'#22dde8', pink:'#f02b96', orange:'#ff8a30', cream:'#f5f4ec', muted:'#665486' };
+  const ANIM_PACK = {
+    idle:     { sheet:'hero', frames:[0, 1], rate:18, loop:true,  lean:0,   bob:[0, -1], saber:[-4, 14, -0.4] },
+    turn:     { sheet:'hero', frames:[1],    rate:4,  loop:false, lean:-2,  bob:[0],     saber:[-2, 13, -0.2] },
+    runStart: { sheet:'hero', frames:[1],    rate:4,  loop:false, lean:2,   bob:[0],     saber:[-5, 14, -0.5] },
+    runLoop:  { sheet:'hero', frames:[0,1,2,3], rate:5, loop:true, lean:3,  bob:[0,-2,0,-1], saber:[-6, 15, -0.6] },
+    runStop:  { sheet:'hero', frames:[2],    rate:4,  loop:false, lean:-2,  bob:[1],     saber:[2, 13, 0.2] },
+    jump:     { sheet:'hero', frames:[1, 3], rate:8,  loop:false, lean:1,   bob:[-2,-3], saber:[-4, 10, -0.8] },
+    fall:     { sheet:'hero', frames:[3, 2], rate:8,  loop:true,  lean:-1,  bob:[0, 1],  saber:[-3, 8, -1.1] },
+    land:     { sheet:'hero', frames:[2],    rate:4,  loop:false, lean:2,   bob:[3],     saber:[0, 16, 0.1] },
+    dash:     { sheet:'hero', frames:[2, 3], rate:4,  loop:true,  lean:6,   bob:[4, 4],  saber:[-8, 15, -0.3] },
+    airDash:  { sheet:'hero', frames:[3, 2], rate:4,  loop:true,  lean:6,   bob:[2, 2],  saber:[-8, 14, -0.3] },
+    combo1:   { sheet:'atk',  frames:[0, 1, 2], rate:4, loop:false, lean:4, bob:[0, 1, 0], arc:{ r:22, a0:-1.1, a1:0.8, y:14, w:4 } },
+    combo2:   { sheet:'atk',  frames:[1, 2, 3], rate:4, loop:false, lean:5, bob:[0,-1, 0], arc:{ r:25, a0:0.9,  a1:-1.2, y:12, w:5 } },
+    combo3:   { sheet:'atk',  frames:[0, 2, 3], rate:5, loop:false, lean:7, bob:[-1,2, 1], arc:{ r:30, a0:-1.4, a1:1.1, y:14, w:6 } },
+    air:      { sheet:'atk',  frames:[1, 3, 2], rate:4, loop:false, lean:3, bob:[-2,0, 1], arc:{ r:24, a0:-1.6, a1:1.3, y:13, w:5 } },
+    heavy:    { sheet:'atk',  frames:[0, 1, 3], rate:7, loop:false, lean:8, bob:[2,-2, 2], arc:{ r:34, a0:-1.5, a1:1.2, y:13, w:7 } },
+    laser:    { sheet:'atk',  frames:[2, 3, 1], rate:6, loop:false, lean:3, bob:[0, 0, 0], beam:true },
+    hurt:     { sheet:'hero', frames:[3],    rate:6,  loop:false, lean:-5,  bob:[-2],    saber:[-6, 18, -1.2] },
+    defeat:   { sheet:'hero', frames:[3],    rate:10, loop:false, lean:-8,  bob:[6],     saber:[-8, 22, -1.5] }
+  };
   const sheets = {};
   function loadSheet(key, src, mode) {
     if (typeof Image === 'undefined') return;
@@ -86,6 +106,53 @@
     return true;
   }
 
+  function drawRagdoll(ctx, rag, r) {
+    if (!rag || !rag.active) return;
+    for (let k = 0; k < rag.parts.length; k++) {
+      const pt = rag.parts[k];
+      ctx.save();
+      ctx.translate(Math.round(pt.x + pt.w / 2), Math.round(pt.y + pt.h / 2));
+      ctx.rotate(pt.rot);
+      r(-pt.w / 2, -pt.h / 2, pt.w, pt.h, pt.c);
+      r(-pt.w / 2 + 1, -pt.h / 2 + 1, Math.max(2, pt.w - 2), 2, pt.t);
+      ctx.restore();
+    }
+  }
+
+  function drawSlashArc(ctx, spec, phase, frameIdx) {
+    if (!spec || !spec.arc) return;
+    const a = spec.arc;
+    ctx.save();
+    ctx.translate(12, a.y);
+    if (phase === 'startup') {
+      ctx.strokeStyle = C.pink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(-12, -6); ctx.stroke();
+      ctx.fillStyle = C.cyan; ctx.fillRect(-5, 0, 3, 3);
+    } else if (phase === 'active') {
+      for (let pass = 0; pass < 3; pass++) {
+        ctx.beginPath();
+        ctx.strokeStyle = pass === 0 ? C.pink : pass === 1 ? C.cyan : C.cream;
+        ctx.lineWidth = Math.max(1, a.w - pass * 2);
+        ctx.lineCap = 'round';
+        ctx.arc(2, 0, a.r - pass * 2, Math.min(a.a0, a.a1), Math.max(a.a0, a.a1));
+        ctx.stroke();
+      }
+      const tipA = frameIdx % 2 === 0 ? a.a1 : (a.a0 + a.a1) * 0.5;
+      ctx.strokeStyle = C.cream; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(2 + Math.cos(tipA) * (a.r + 3), Math.sin(tipA) * (a.r + 3));
+      ctx.stroke();
+    } else if (phase === 'recovery') {
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = C.cyan; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(2, 0, a.r, Math.min(a.a0, a.a1) + 0.3, Math.max(a.a0, a.a1));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   function draw(ctx, game, alpha, options, dust, trails) {
     const r = (x,y,w,h,c) => { ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); };
     ctx.save(); ctx.imageSmoothingEnabled=false;
@@ -135,8 +202,18 @@
           r(fx+2,fy+23,6,9,C.muted);r(fx+12,fy+23,6,9,C.muted);
         }
         if(f.state==='windup'||f.state==='strike') {
-          const bx=f.face<0?fx-28:fx+f.w;
-          r(bx,fy+4,28,f.state==='strike'?22:2,C.orange);
+          ctx.save();
+          ctx.translate(Math.round(fx + (f.face < 0 ? 0 : f.w)), Math.round(fy + 14));
+          ctx.scale(f.face, 1);
+          if (f.state === 'windup') {
+            r(-4, -8, 3, 12, C.orange);
+          } else {
+            ctx.strokeStyle = C.orange; ctx.lineWidth = 4; ctx.beginPath();
+            ctx.arc(4, 0, 20, -1.1, 1.0); ctx.stroke();
+            ctx.strokeStyle = C.cream; ctx.lineWidth = 2; ctx.beginPath();
+            ctx.arc(4, 0, 18, -0.9, 0.8); ctx.stroke();
+          }
+          ctx.restore();
           ctx.fillStyle=C.cream;ctx.font='bold 12px monospace';ctx.fillText('!',fx+7,fy-6);
         }
       } else {
@@ -153,37 +230,55 @@
       }
       if(f.flash && !options.flash) {ctx.globalAlpha=.5;r(fx,fy,f.w,f.h,C.cream);ctx.globalAlpha=1;}
       r(fx-4,fy-13,32,3,C.muted);r(fx-4,fy-13,32*f.hp/f.maxHp,3,C.pink);
+    } else if (f.ragdoll) {
+      drawRagdoll(ctx, f.ragdoll, r);
     }
     const x=p.px+(p.x-p.px)*alpha, y=p.py+(p.y-p.py)*alpha;
-    if(!p.inv || options.flash || Math.floor(p.inv/4)%2===0) {
-      ctx.save();ctx.translate(Math.round(x+(p.face<0?p.w:0)),Math.round(y));ctx.scale(p.face,1);
-      const run=p.anim==='runLoop', stride=run?(Math.floor(p.animTick/5)%2?4:-4):0;
-      const crouch=['dash','airDash','land'].includes(p.anim)?5:0;
-      if (sheets.hero) {
-        const hIdx = run ? (Math.floor(p.animTick/5)%4) : (crouch ? 2 : 0);
-        drawQuad(ctx, sheets.hero, hIdx, -8, -4+crouch, 34, 34-crouch);
+    if (p.hp <= 0 && p.ragdoll) {
+      drawRagdoll(ctx, p.ragdoll, r);
+    } else if(!p.inv || options.flash || Math.floor(p.inv/4)%2===0) {
+      if (p.tail) for(let k=1;k<p.tail.length;k++) {const node=p.tail[k];r(node.x,node.y,4,3,C.orange);}
+      if (p.headband) for(let k=1;k<p.headband.length;k++) {const node=p.headband[k];r(node.x,node.y,6,3,C.pink);}
+      const spec = ANIM_PACK[p.anim] || ANIM_PACK.idle;
+      const stepIdx = spec.loop ? Math.floor(p.animTick / spec.rate) % spec.frames.length : Math.min(spec.frames.length - 1, Math.floor(p.animTick / spec.rate));
+      const frameIdx = spec.frames[stepIdx];
+      const bob = spec.bob[stepIdx % spec.bob.length] || 0;
+      const phase = R.phase(p), active = phase === 'active', attack = p.attack && p.attack.name;
+      const lunge = attack ? (phase === 'active' ? spec.lean : phase === 'startup' ? -2 : 2) : spec.lean;
+      ctx.save();
+      ctx.translate(Math.round(x + (p.face < 0 ? p.w : 0)), Math.round(y + bob));
+      ctx.scale(p.face, 1);
+      const run = p.anim === 'runLoop', stride = run ? (stepIdx % 2 ? 5 : -5) : (attack && active ? 4 : 0);
+      const crouch = ['dash','airDash','land'].includes(p.anim) ? 4 : 0;
+      const useSheet = (spec.sheet === 'atk' && sheets.atk) ? sheets.atk : sheets.hero;
+      if (useSheet) {
+        drawQuad(ctx, useSheet, frameIdx, -8 + Math.round(lunge * 0.6), -4 + crouch, 34, 34 - crouch);
       } else {
-        r(4,1+crouch,11,9,C.cream);r(5,4+crouch,11,3,C.bg);r(11,4+crouch,4,2,C.cyan);
-        r(3,crouch,13,3,C.pink);r(3,11+crouch,12,10-crouch,C.cream);
-        r(4,20,12,3,C.pink);r(4-stride,23,5,7,C.cream);r(11+stride,23,5,7,C.cream);
+        const lx = Math.round(lunge * 0.5);
+        r(4+lx,1+crouch,11,9,C.cream);r(5+lx,4+crouch,11,3,C.bg);r(11+lx,4+crouch,4,2,C.cyan);
+        r(3+lx,crouch,13,3,C.pink);r(3+lx,11+crouch,12,10-crouch,C.cream);
+        r(4+lx,20,12,3,C.pink);r(4-stride,23,5,7,C.cream);r(11+stride,23,5,7,C.cream);
         r(2-stride,28,7,2,C.cyan);r(11+stride,28,7,2,C.cyan);
       }
-      const phase=R.phase(p), active=phase==='active', attack=p.attack && p.attack.name;
-      if (!sheets.hero) { r(0,12+crouch,5,8,C.cream);r(-1,17+crouch,6,5,C.pink); }
-      if(active && attack!=='laser') {
-        const m=R.MOVES[attack];
-        r(18,(30-m.height)/2,m.reach,m.height,C.cyan);
-        r(18,(30-m.height)/2+2,m.reach-2,Math.max(2,m.height-4),C.cream);
-        if(attack==='combo2') r(19,-2,6,12,C.pink);
-        else if(attack==='combo3') r(18,19,16,7,C.pink);
-        else r(16,12,m.reach/2,6,C.pink);
-      } else if(attack==='laser') {
-        r(14,10,10,7,C.pink);
-        if(active) {r(18,11,400,8,C.cyan);r(18,13,400,3,C.cream);}
-      } else if(phase==='startup') {r(10,8,6,7,C.pink);r(13,14,6,5,C.cream);}
-      else if (!sheets.hero) {r(13,12+crouch,5,7,C.cream);r(14,16+crouch,6,5,C.pink);}
+      if (attack === 'laser') {
+        r(13, 10, 9, 5, C.pink);
+        if (phase === 'startup') {
+          r(21, 9, 5, 7, C.cyan);
+        } else if (active) {
+          r(20, 10, 400, 6, C.cyan);
+          r(20, 12, 400, 2, C.cream);
+        }
+      } else if (attack) {
+        drawSlashArc(ctx, ANIM_PACK[attack] || spec, phase, stepIdx);
+      } else if (spec.saber) {
+        ctx.save();
+        ctx.translate(spec.saber[0], spec.saber[1]);
+        ctx.rotate(spec.saber[2]);
+        r(0, -1, 12, 2, C.cyan);
+        r(0, -1, 3, 2, C.pink);
+        ctx.restore();
+      }
       ctx.restore();
-      for(let k=1;k<p.headband.length;k++) {const node=p.headband[k];r(node.x,node.y,6,3,C.pink);}
     }
     for(const d of dust) if(d.active && !options.motion) {
       ctx.globalAlpha=d.life/d.max;r(d.x,d.y,d.size,d.size,d.color);
@@ -203,5 +298,5 @@
     } else {ctx.fillStyle=C.cream;ctx.font='10px monospace';ctx.fillText('LEVEL 1 / ROOFTOP TRAINING',8,14);}
     ctx.restore();
   }
-  window.NeonRender={draw, sheets};
+  window.NeonRender={draw, sheets, ANIM_PACK};
 })();

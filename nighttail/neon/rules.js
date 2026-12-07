@@ -26,17 +26,67 @@
       ground: true, coyote: 6, jumps: 0, dash: 0, dashCooldown: 0, airDash: false,
       hp: 5, maxHp: 5, inv: 0, attack: null, combo: 0, comboTimer: 0, serial: 0,
       anim: 'idle', animTick: 0, turnTimer: 0, runTicks: 0, stopTimer: 0, landTimer: 0,
+      ragdoll: null,
       headband: [
-        { x: 55, y: FLOOR - 24 },
-        { x: 49, y: FLOOR - 23 },
-        { x: 43, y: FLOOR - 22 }
+        { x: 55, y: FLOOR - 24, px: 55, py: FLOOR - 24 },
+        { x: 49, y: FLOOR - 23, px: 49, py: FLOOR - 23 },
+        { x: 43, y: FLOOR - 22, px: 43, py: FLOOR - 22 },
+        { x: 37, y: FLOOR - 21, px: 37, py: FLOOR - 21 }
+      ],
+      tail: [
+        { x: 55, y: FLOOR - 12, px: 55, py: FLOOR - 12 },
+        { x: 48, y: FLOOR - 14, px: 48, py: FLOOR - 14 },
+        { x: 42, y: FLOOR - 18, px: 42, py: FLOOR - 18 },
+        { x: 38, y: FLOOR - 23, px: 38, py: FLOOR - 23 }
       ]
     };
   }
+  function spawnRagdoll(x, y, face, vx, vy, color, trim) {
+    const parts = [
+      { id: 'head', dx: 4, dy: 0, w: 10, h: 9, c: color, t: trim, vx: vx * 1.15 - face * 35, vy: vy - 95, rot: 0, vr: -face * 6.5 },
+      { id: 'torso', dx: 3, dy: 9, w: 12, h: 11, c: color, t: trim, vx: vx, vy: vy - 55, rot: 0, vr: -face * 3.8 },
+      { id: 'armL', dx: 0, dy: 10, w: 5, h: 9, c: trim, t: color, vx: vx * 1.3 - 55, vy: vy - 110, rot: 0, vr: -9.2 },
+      { id: 'armR', dx: 13, dy: 10, w: 5, h: 9, c: trim, t: color, vx: vx * 0.9 + 55, vy: vy - 105, rot: 0, vr: 8.8 },
+      { id: 'legL', dx: 3, dy: 20, w: 5, h: 10, c: color, t: trim, vx: vx * 0.8 - 40, vy: vy - 45, rot: 0, vr: -5.4 },
+      { id: 'legR', dx: 10, dy: 20, w: 5, h: 10, c: color, t: trim, vx: vx * 1.1 + 40, vy: vy - 45, rot: 0, vr: 5.9 }
+    ];
+    return { active: true, ticks: 0, parts: parts.map(pt => Object.assign(pt, { x: x + pt.dx, y: y + pt.dy })) };
+  }
+  function stepRagdoll(rag) {
+    if (!rag || !rag.active) return;
+    rag.ticks++;
+    for (let k = 0; k < rag.parts.length; k++) {
+      const pt = rag.parts[k];
+      pt.vy = Math.min(440, pt.vy + 780 * STEP);
+      pt.x += pt.vx * STEP;
+      pt.y += pt.vy * STEP;
+      pt.rot += pt.vr * STEP;
+      if (pt.x < 6) { pt.x = 6; pt.vx = Math.abs(pt.vx) * 0.55; pt.vr *= -0.7; }
+      if (pt.x + pt.w > W - 6) { pt.x = W - 6 - pt.w; pt.vx = -Math.abs(pt.vx) * 0.55; pt.vr *= -0.7; }
+      if (pt.y + pt.h >= FLOOR) {
+        pt.y = FLOOR - pt.h;
+        if (Math.abs(pt.vy) > 45) pt.vy = -Math.abs(pt.vy) * 0.42;
+        else pt.vy = 0;
+        pt.vx *= 0.78;
+        pt.vr *= 0.72;
+      }
+    }
+    const torso = rag.parts[1];
+    for (let k = 0; k < rag.parts.length; k++) {
+      if (k === 1) continue;
+      const pt = rag.parts[k];
+      const dx = pt.x - torso.x, dy = pt.y - torso.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 22) {
+        const pull = (d - 22) * 0.35;
+        pt.x -= (dx / d) * pull;
+        pt.y -= (dy / d) * pull;
+      }
+    }
+  }
   function enemy(kind) {
     return kind === 'guard'
-      ? { kind, x: 300, y: FLOOR - 32, px: 300, py: FLOOR - 32, w: 20, h: 32, hp: 6, maxHp: 6, state: 'approach', timer: 0, face: -1, vx: 0, vy: 0, lastHit: 0, flash: 0 }
-      : { kind, x: 345, y: FLOOR - 52, px: 345, py: FLOOR - 52, w: 26, h: 20, hp: 5, maxHp: 5, state: 'hover', timer: 60, face: -1, vx: 0, vy: 0, lastHit: 0, flash: 0, beamX: 0 };
+      ? { kind, x: 300, y: FLOOR - 32, px: 300, py: FLOOR - 32, w: 20, h: 32, hp: 6, maxHp: 6, state: 'approach', timer: 0, face: -1, vx: 0, vy: 0, lastHit: 0, flash: 0, ragdoll: null }
+      : { kind, x: 345, y: FLOOR - 52, px: 345, py: FLOOR - 52, w: 26, h: 20, hp: 5, maxHp: 5, state: 'hover', timer: 60, face: -1, vx: 0, vy: 0, lastHit: 0, flash: 0, beamX: 0, ragdoll: null };
   }
   function create(checkpoint) {
     const wave = checkpoint === 1 ? 1 : 0;
@@ -83,22 +133,26 @@
     p.attack = null; p.anim = 'hurt'; p.animTick = 0;
     g.freeze = 3; g.trauma = Math.min(1, (g.trauma || 0) + 0.45);
     g.events.push('hurt');
-    if (p.hp <= 0) { p.hp = 0; g.mode = 'dead'; p.anim = 'defeat'; g.deaths++; }
+    if (p.hp <= 0) {
+      p.hp = 0; g.mode = 'dead'; p.anim = 'defeat'; g.deaths++;
+      p.ragdoll = spawnRagdoll(p.x, p.y, p.face, p.vx, p.vy, '#f5f4ec', '#f02b96');
+    }
     return true;
   }
-  function updateHeadband(p) {
-    if (!p.headband || !p.headband.length) return;
-    const anchorX = p.x + (p.face > 0 ? 4 : p.w - 4);
-    const anchorY = p.y + 6;
-    p.headband[0].x = anchorX;
-    p.headband[0].y = anchorY;
-    for (let k = 1; k < p.headband.length; k++) {
-      const prev = p.headband[k - 1], cur = p.headband[k];
-      const targetX = prev.x - p.face * 5 - p.vx * 0.018;
-      const targetY = prev.y + 1 + Math.sin((p.animTick + k * 5) * 0.25) * 1.2 - p.vy * 0.01;
-      cur.x += (targetX - cur.x) * 0.45;
-      cur.y += (targetY - cur.y) * 0.45;
+  function updateChain(nodes, ax, ay, p, len, curlY) {
+    if (!nodes || !nodes.length) return;
+    nodes[0].x = ax; nodes[0].y = ay;
+    for (let k = 1; k < nodes.length; k++) {
+      const prev = nodes[k - 1], cur = nodes[k];
+      const targetX = prev.x - p.face * len - p.vx * 0.018;
+      const targetY = prev.y + curlY + Math.sin((p.animTick + k * 4) * 0.25) * 1.4 - p.vy * 0.01;
+      cur.x += (targetX - cur.x) * 0.48;
+      cur.y += (targetY - cur.y) * 0.48;
     }
+  }
+  function updateHeadband(p) {
+    updateChain(p.headband, p.x + (p.face > 0 ? 4 : p.w - 4), p.y + 6, p, 5, 0.8);
+    updateChain(p.tail, p.x + (p.face > 0 ? 2 : p.w - 2), p.y + 18, p, 4.5, -1.6);
   }
   function deriveAnim(p, dir) {
     if (p.hp <= 0) return 'defeat';
@@ -180,7 +234,11 @@
         g.freeze = move.damage >= 2 ? 4 : 2;
         g.trauma = Math.min(1, (g.trauma || 0) + (move.damage >= 2 ? 0.35 : 0.2));
         g.events.push('hit');
-        if (f.hp <= 0) { f.hp = 0; f.vy = -120; g.mode = g.wave ? 'win' : 'clear'; g.events.push('down'); }
+        if (f.hp <= 0) {
+          f.hp = 0; f.vy = -120;
+          f.ragdoll = spawnRagdoll(f.x, f.y, -p.face, p.face * move.knock * 1.2, -135, f.kind === 'guard' ? '#665486' : '#30204d', '#f02b96');
+          g.mode = g.wave ? 'win' : 'clear'; g.events.push('down');
+        }
       }
       p.attack.frame++;
       if (p.attack.frame >= move.startup + move.active + move.recovery) p.attack = null;
@@ -222,6 +280,8 @@
     return null;
   }
   function step(g, i) {
+    if (g.player && g.player.ragdoll) stepRagdoll(g.player.ragdoll);
+    if (g.foe && g.foe.ragdoll) stepRagdoll(g.foe.ragdoll);
     if (g.mode !== 'play') return;
     g.tick++;
     if (g.trauma > 0) g.trauma = Math.max(0, g.trauma - 0.03);
@@ -230,6 +290,6 @@
     if (g.mode === 'play') updateEnemy(g);
     for (const key of Object.keys(i.buffer)) if (--i.buffer[key] <= 0) delete i.buffer[key];
   }
-  const api = { STEP, W, H, FLOOR, PLATFORMS, MOVES, input, press, create, retry, next, phase, attackBox, enemyAttackBox, damagePlayer, step };
+  const api = { STEP, W, H, FLOOR, PLATFORMS, MOVES, input, press, create, retry, next, phase, attackBox, enemyAttackBox, damagePlayer, spawnRagdoll, stepRagdoll, step };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NeonRules = api;
 })(typeof window === 'undefined' ? globalThis : window);
