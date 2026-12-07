@@ -114,9 +114,11 @@ test('gamepad layout, virtual thumbstick deadzone/jump edges, overlay lockout, a
   // Defeat/clear ragdoll visibility window: overlay waits 28 frames before opening, and locks gamepad mashing for 18 frames
   const g = P.getGame();
   g.foe.hp = 1; g.player.x = 280; g.player.px = 280;
-  R.press(P.input, 'heavy');
+  padState.buttons[0] = btn(false);
   let t = 16;
-  for (let k = 0; k < 10 && g.mode === 'play'; k++) { t += 17; rafCb(t); }
+  rafCb(t); // initializes last = 16
+  R.press(P.input, 'heavy');
+  for (let k = 0; k < 25 && g.mode === 'play'; k++) { t += 17; rafCb(t); }
   assert.equal(g.mode, 'clear');
   assert.equal(els.overlay.hidden, true, 'overlay stays hidden right after defeat so ragdoll knockdown is visible');
   assert.ok(P.getEndWait() > 0);
