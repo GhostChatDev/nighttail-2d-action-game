@@ -70,6 +70,9 @@
   function saveCheckpoint(value) { checkpoint = value; try { localStorage.setItem('nighttail.neon.checkpoint.v1', String(value)); } catch (_) {} }
   function clearInputs() {
     held.clear(); input.left = false; input.right = false; input.jumpHeld = false; input.buffer = {};
+    stick.active = false; stick.id = null; stick.x = 0; stick.y = 0; stick.jumped = false;
+    if (typeof stickKnob !== 'undefined' && stickKnob) stickKnob.style.transform = 'translate3d(0,0,0)';
+    if (typeof stickBase !== 'undefined' && stickBase) stickBase.classList.remove('active');
     document.querySelectorAll('[data-key]').forEach(b => b.classList.remove('held'));
   }
   function panel(title, message, buttons) {
@@ -95,7 +98,90 @@
   $('pause').addEventListener('click', pause);
   $('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? 'Unmute' : 'Mute'; $('mute').setAttribute('aria-pressed', String(muted)); if (!muted) unlock(); });
   const mapping = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyJ: 'attack', KeyK: 'heavy', KeyL: 'laser' };
-  function updateHeld() { input.left = [...held].some(k => mapping[k] === 'left' || k === 'touch:left'); input.right = [...held].some(k => mapping[k] === 'right' || k === 'touch:right'); input.jumpHeld = [...held].some(k => mapping[k] === 'jump' || k === 'touch:jump'); }
+  const stick = { active: false, id: null, x: 0, y: 0, jumped: false };
+  const stickZone = $('stickZone'), stickBase = $('stickBase'), stickKnob = $('stickKnob');
+  const padPrev = {};
+
+  function stickSet(dx, dy) {
+    const r = Math.max(36, ((stickZone && stickZone.clientWidth) || 110) * 0.36);
+    const len = Math.hypot(dx, dy) || 1, cl = Math.min(len, r);
+    const nx = (dx / len) * (cl / r), ny = (dy / len) * (cl / r);
+    stick.x = Math.abs(nx) > 0.22 ? nx : 0;
+    stick.y = Math.abs(ny) > 0.22 ? ny : 0;
+    if (stickKnob) stickKnob.style.transform = `translate3d(${((dx / len) * cl).toFixed(1)}px,${((dy / len) * cl).toFixed(1)}px,0)`;
+    if (stick.y < -0.58 && !stick.jumped && game && !paused && game.mode === 'play') {
+      stick.jumped = true; R.press(input, 'jump');
+    } else if (stick.y > -0.35) {
+      stick.jumped = false;
+    }
+    updateHeld();
+  }
+  function stickClear() {
+    stick.active = false; stick.id = null; stick.x = 0; stick.y = 0; stick.jumped = false;
+    if (stickKnob) stickKnob.style.transform = 'translate3d(0,0,0)';
+    if (stickBase) stickBase.classList.remove('active');
+    updateHeld();
+  }
+  if (stickZone) {
+    const moveStick = e => {
+      const rect = stickZone.getBoundingClientRect();
+      stickSet(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+    };
+    stickZone.addEventListener('pointerdown', e => {
+      e.preventDefault(); unlock();
+      stick.active = true; stick.id = e.pointerId;
+      if (stickBase) stickBase.classList.add('active');
+      try { stickZone.setPointerCapture(e.pointerId); } catch (_) {}
+      moveStick(e);
+    });
+    stickZone.addEventListener('pointermove', e => { if (stick.active && e.pointerId === stick.id) { e.preventDefault(); moveStick(e); } });
+    const endStick = e => { if (e.pointerId === stick.id) stickClear(); };
+    stickZone.addEventListener('pointerup', endStick);
+    stickZone.addEventListener('pointercancel', endStick);
+    stickZone.addEventListener('lostpointercapture', stickClear);
+  }
+  if ($('fullscreen')) {
+    $('fullscreen').addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().then(() => {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+        }).catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  }
+  function pollGamepad() {
+    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    let gp = null;
+    for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected) { gp = list[i]; break; }
+    if (!gp) {
+      held.delete('pad:left'); held.delete('pad:right'); held.delete('pad:jump');
+      return;
+    }
+    if ($('pad-status')) $('pad-status').textContent = 'Gamepad: ' + (gp.id.split('(')[0].trim().slice(0, 18) || 'Connected');
+    const b = idx => Boolean(gp.buttons[idx] && (gp.buttons[idx].pressed || gp.buttons[idx].value > 0.45));
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    const left = ax < -0.28 || b(14), right = ax > 0.28 || b(15), jump = b(0) || ay < -0.62;
+    if (left) held.add('pad:left'); else held.delete('pad:left');
+    if (right) held.add('pad:right'); else held.delete('pad:right');
+    if (jump) held.add('pad:jump'); else held.delete('pad:jump');
+    const trig = { jump, attack: b(2), dash: b(1) || b(4) || b(5), laser: b(3), heavy: b(6) || b(7), pause: b(9) };
+    if (trig.pause && !padPrev.pause) pause();
+    if (game && !paused && game.mode === 'play') {
+      for (const k of ['jump', 'attack', 'dash', 'laser', 'heavy']) {
+        if (trig[k] && !padPrev[k]) R.press(input, k);
+      }
+    }
+    Object.assign(padPrev, trig);
+    updateHeld();
+  }
+  function updateHeld() {
+    input.left = stick.x < -0.22 || [...held].some(k => mapping[k] === 'left' || k === 'touch:left' || k === 'pad:left');
+    input.right = stick.x > 0.22 || [...held].some(k => mapping[k] === 'right' || k === 'touch:right' || k === 'pad:right');
+    input.jumpHeld = stick.y < -0.5 || [...held].some(k => mapping[k] === 'jump' || k === 'touch:jump' || k === 'pad:jump');
+  }
   addEventListener('keydown', e => {
     if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) pause(); return; }
     const action = mapping[e.code]; if (!action) return; e.preventDefault();
@@ -119,6 +205,7 @@
   function frame(time) {
     if (!last) last=time;
     const delta=Math.min((time-last)/1000,0.1); last=time;
+    pollGamepad();
     if (game && !paused && game.mode==='play' && !document.hidden) {
       accumulator+=delta; let steps=0;
       while(accumulator>=R.STEP && steps<5){
