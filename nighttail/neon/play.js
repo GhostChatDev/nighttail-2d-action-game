@@ -167,9 +167,18 @@
     if (left) held.add('pad:left'); else held.delete('pad:left');
     if (right) held.add('pad:right'); else held.delete('pad:right');
     if (jump) held.add('pad:jump'); else held.delete('pad:jump');
-    const trig = { jump, attack: b(2), dash: b(1) || b(4) || b(5), laser: b(3), heavy: b(6) || b(7), pause: b(9) };
-    if (trig.pause && !padPrev.pause) pause();
-    if (game && !paused && game.mode === 'play') {
+    const trig = { a: b(0), b: b(1), jump, attack: b(2), dash: b(1) || b(4) || b(5), laser: b(3), heavy: b(6) || b(7), pause: b(9), select: b(8) };
+    if (!overlay.hidden) {
+      if ((trig.a && !padPrev.a) || (trig.pause && !padPrev.pause)) {
+        const primary = ['continue', 'retry', 'start', 'restart'].map($).find(el => el && !el.hidden);
+        if (primary) primary.click();
+      } else if ((trig.b && !padPrev.b) || (trig.select && !padPrev.select)) {
+        const secondary = ['restart', 'start'].map($).find(el => el && !el.hidden);
+        if (secondary) secondary.click();
+      }
+    } else if (trig.pause && !padPrev.pause) {
+      pause();
+    } else if (game && !paused && game.mode === 'play') {
       for (const k of ['jump', 'attack', 'dash', 'laser', 'heavy']) {
         if (trig[k] && !padPrev[k]) R.press(input, k);
       }

@@ -47,5 +47,7 @@ test('gamepad layout, virtual thumbstick, and root Nighttail Neon launcher butto
   assert.ok(neonHtml.includes('class="cluster"'));
   assert.ok(neonPlay.includes('pollGamepad'));
   assert.ok(neonPlay.includes('navigator.getGamepads'));
+  assert.ok(neonPlay.includes('!overlay.hidden'), 'gamepad A/Start activates visible overlay buttons');
+  assert.ok(neonPlay.includes('primary.click()'), 'gamepad triggers primary overlay button click');
   assert.ok(rootHtml.includes('NIGHTTAIL · NEON'));
 });
