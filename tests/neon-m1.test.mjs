@@ -117,3 +117,5 @@ test('neon checkpoint round-trips using its own storage code without touching ot
   const restored = store.get('nighttail.neon.checkpoint.v1') === '1' ? 1 : 0;
   assert.equal(R.create(restored).foe.kind, 'drone'); assert.equal(store.get('castle-save'), 'untouched');
 });
+
+
