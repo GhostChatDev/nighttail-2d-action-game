@@ -5,7 +5,7 @@
   const canvas = $('game'), ctx = canvas.getContext('2d'), input = R.input();
   const held = new Set(), overlay = $('overlay');
   let game = null, paused = false, last = 0, accumulator = 0, audio = null, muted = false;
-  let checkpoint = 0;
+  let checkpoint = 0, endWait = 0, overlayLock = 0;
   try { checkpoint = localStorage.getItem('nighttail.neon.checkpoint.v1') === '1' ? 1 : 0; } catch (_) {}
   $('motion').checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('flash').checked = $('motion').checked;
@@ -75,12 +75,13 @@
     if (typeof stickBase !== 'undefined' && stickBase) stickBase.classList.remove('active');
     document.querySelectorAll('[data-key]').forEach(b => b.classList.remove('held'));
   }
-  function panel(title, message, buttons) {
+  function panel(title, message, buttons, lockFrames) {
     $('title').textContent = title; $('message').textContent = message;
     for (const name of ['start', 'continue', 'retry', 'restart']) $(name).hidden = !buttons.includes(name);
     overlay.hidden = false;
+    overlayLock = lockFrames || 0;
   }
-  function enter() { clearInputs(); paused = false; overlay.hidden = true; last = 0; accumulator = 0; }
+  function enter() { clearInputs(); paused = false; endWait = 0; overlayLock = 0; overlay.hidden = true; last = 0; accumulator = 0; }
   $('start').addEventListener('click', () => { unlock(); game = R.create(0); saveCheckpoint(0); enter(); });
   $('continue').addEventListener('click', () => {
     unlock();
@@ -167,14 +168,19 @@
     if (left) held.add('pad:left'); else held.delete('pad:left');
     if (right) held.add('pad:right'); else held.delete('pad:right');
     if (jump) held.add('pad:jump'); else held.delete('pad:jump');
+    if (overlayLock > 0) overlayLock--;
     const trig = { a: b(0), b: b(1), jump, attack: b(2), dash: b(1) || b(4) || b(5), laser: b(3), heavy: b(6) || b(7), pause: b(9), select: b(8) };
     if (!overlay.hidden) {
-      if ((trig.a && !padPrev.a) || (trig.pause && !padPrev.pause)) {
-        const primary = ['continue', 'retry', 'start', 'restart'].map($).find(el => el && !el.hidden);
-        if (primary) primary.click();
-      } else if ((trig.b && !padPrev.b) || (trig.select && !padPrev.select)) {
-        const secondary = ['restart', 'start'].map($).find(el => el && !el.hidden);
-        if (secondary) secondary.click();
+      if (overlayLock <= 0) {
+        if ((trig.a && !padPrev.a) || (trig.pause && !padPrev.pause)) {
+          const primary = ['continue', 'retry', 'start', 'restart'].map($).find(el => el && !el.hidden);
+          if (primary) primary.click();
+        } else if (trig.b && !padPrev.b && paused) {
+          enter();
+        } else if (trig.select && !padPrev.select) {
+          const secondary = ['retry', 'restart', 'start'].map($).find(el => el && !el.hidden);
+          if (secondary) secondary.click();
+        }
       }
     } else if (trig.pause && !padPrev.pause) {
       pause();
@@ -231,9 +237,19 @@
         game.events.length=0;
       }
       if(steps===5) accumulator=0;
-      if(prevMode==='play' && game.mode==='clear'){saveCheckpoint(1);clearInputs();panel('Guard defeated','Checkpoint reached. The laser drone is next. Jump or use the ledges to line up your laser.',['continue']);}
-      if(prevMode==='play' && game.mode==='win'){clearInputs();panel('Room cleared','Both opponents defeated. Practice again or return to the castle.',['restart']);}
-      if(prevMode==='play' && game.mode==='dead'){clearInputs();panel('Defeated','Retry from your latest checkpoint.',['retry','restart']);}
+      if(prevMode==='play' && game.mode!=='play'){
+        if(game.mode==='clear') saveCheckpoint(1);
+        clearInputs();
+        endWait = 28;
+      }
+      if(game.mode!=='play' && overlay.hidden){
+        if(endWait > 0) endWait--;
+        if(endWait <= 0){
+          if(game.mode==='clear') panel('Guard defeated','Checkpoint reached. The laser drone is next. Jump or use the ledges to line up your laser.',['continue'], 18);
+          else if(game.mode==='win') panel('Room cleared','Both opponents defeated. Practice again or return to the castle.',['restart'], 18);
+          else if(game.mode==='dead') panel('Defeated','Retry from your latest checkpoint.',['retry','restart'], 18);
+        }
+      }
     }
     if(game){
       $('health').textContent='Health: '+game.player.hp+' / 5';
@@ -244,5 +260,6 @@
     requestAnimationFrame(frame);
   }
   if(checkpoint) panel('Neon training room','Continue from your saved drone checkpoint, or start over.',['start','continue']);
+  window.NeonPlay = { stick, stickSet, stickClear, pollGamepad, input, getGame: () => game, getEndWait: () => endWait, getOverlayLock: () => overlayLock };
   requestAnimationFrame(frame);
 })();
