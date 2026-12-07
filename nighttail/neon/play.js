@@ -106,7 +106,7 @@
       while(accumulator>=R.STEP && steps<5){R.step(game,input);accumulator-=R.STEP;steps++;}
       if(steps===5) accumulator=0;
       for(const event of game.events) sound(event); game.events.length=0;
-      if(game.mode==='clear'){clearInputs();panel('Guard defeated','Checkpoint reached. The laser drone is next.',['continue']);}
+      if(game.mode==='clear'){saveCheckpoint(1);clearInputs();panel('Guard defeated','Checkpoint reached. The laser drone is next.',['continue']);}
       if(game.mode==='win'){clearInputs();panel('Room cleared','Both opponents defeated. Practice again or return to the castle.',['restart']);}
       if(game.mode==='dead'){clearInputs();panel('Defeated','Retry from your latest checkpoint.',['retry','restart']);}
     }
