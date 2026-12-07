@@ -37,14 +37,7 @@
       const isBg = i => {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        if (far(i) < 52) return true;
-        if (sat >= 16 || r < 145) return false;
-        // Distinguish alternating grey/white checkerboard tiles from uniform cream/white armor
-        const x = (i / 4) % w, y = ((i / 4) - x) / w;
-        const l = x > 0 ? d[i - 4] : r, rt = x + 1 < w ? d[i + 4] : r;
-        const u = y > 0 ? d[i - w * 4] : r, dn = y + 1 < h ? d[i + w * 4] : r;
-        const lo = Math.min(r, l, rt, u, dn), hi = Math.max(r, l, rt, u, dn);
-        return lo <= 228 || (hi - lo) >= 12;
+        return far(i) < 52 || (sat < 22 && r >= 140);
       };
       if (mode === 'bg') {
         let minX = w, minY = h, maxX = 0, maxY = 0;
