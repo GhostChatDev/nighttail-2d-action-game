@@ -85,19 +85,43 @@
           }
         }
       }
-      c.putImageData(px, 0, 0);
       const frames = [];
       for (let idx = 0; idx < 4; idx++) {
         const qw = Math.floor(w / 2), qh2 = Math.floor(h / 2);
-        const x0 = (idx % 2) * qw + 8, y0 = Math.floor(idx / 2) * qh2 + 8;
-        const x1 = x0 + qw - 16, y1 = y0 + qh2 - 16;
+        const x0 = (idx % 2) * qw + Math.floor(qw * 0.14), y0 = Math.floor(idx / 2) * qh2 + Math.floor(qh2 * 0.10);
+        const x1 = (idx % 2 + 1) * qw - Math.floor(qw * 0.14), y1 = (Math.floor(idx / 2) + 1) * qh2 - Math.floor(qh2 * 0.08);
         let fx0 = x1, fy0 = y1, fx1 = x0, fy1 = y0;
         for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-          if (d[(y * w + x) * 4 + 3] > 0) {
+          const i = (y * w + x) * 4;
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if (d[i + 3] > 0 && (sat >= 24 || r < 110)) {
             if (x < fx0) fx0 = x;
             if (x > fx1) fx1 = x;
             if (y < fy0) fy0 = y;
             if (y > fy1) fy1 = y;
+          }
+        }
+        // Clear any remaining low-saturation checkerboard pixels outside the tight character bounds
+        const pad = 4;
+        for (let y = Math.floor(idx / 2) * qh2; y < (Math.floor(idx / 2) + 1) * qh2; y++) {
+          for (let x = (idx % 2) * qw; x < (idx % 2 + 1) * qw; x++) {
+            const i = (y * w + x) * 4;
+            if (!d[i + 3]) continue;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+            if (x < fx0 - pad || x > fx1 + pad || y < fy0 - pad || y > fy1 + pad) {
+              d[i + 3] = 0;
+            } else if (sat < 22 && r >= 135) {
+              // Inside the character bounds, strip neutral grey checkerboard unless surrounded by dark/colored armor outline
+              const n1 = y > 0 ? (y - 1) * w + x : y * w + x;
+              const n2 = y + 1 < h ? (y + 1) * w + x : y * w + x;
+              const s1 = Math.max(d[n1 * 4], d[n1 * 4 + 1], d[n1 * 4 + 2]) - Math.min(d[n1 * 4], d[n1 * 4 + 1], d[n1 * 4 + 2]);
+              const s2 = Math.max(d[n2 * 4], d[n2 * 4 + 1], d[n2 * 4 + 2]) - Math.min(d[n2 * 4], d[n2 * 4 + 1], d[n2 * 4 + 2]);
+              if ((s1 < 22 && d[n1 * 4] < 225) || (s2 < 22 && d[n2 * 4] < 225)) {
+                d[i + 3] = 0;
+              }
+            }
           }
         }
         if (fx1 > fx0 && fy1 > fy0) {
@@ -105,6 +129,7 @@
           frames.push({ sx: fx0, sy: fy0, sw: Math.min(fw, Math.round(fh * 0.85)), sh: fh });
         }
       }
+      c.putImageData(px, 0, 0);
       sheets[key] = { cv, frames };
     };
     img.src = src;

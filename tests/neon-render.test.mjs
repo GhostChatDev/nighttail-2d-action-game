@@ -64,3 +64,5 @@ test('render.js flood-fill keys checkerboard backgrounds while preserving white 
   const interiorIdx = (11 * w + 11) * 4 + 3;
   assert.equal(lastImgData.data[interiorIdx], 255);
 });
+
+
