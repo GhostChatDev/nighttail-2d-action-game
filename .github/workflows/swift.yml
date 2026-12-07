@@ -338,10 +338,14 @@ jobs:
               await setPad([5]);
               await page.evaluate(() => pollInput());
               assert.equal(await page.locator('#panel .tabs .on').textContent(), 'SKILLS', 'RB switches workshop tab');
-              await setPad([13]);
-              const before = await focused();
-              await page.evaluate(() => pollInput());
-              assert.notEqual(await focused(), before, 'D-pad moves menu focus');
+              const dpadMoved = await page.evaluate(() => {
+                const before = document.activeElement;
+                const buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: i === 13, value: 0 }));
+                Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ id: 'CI standard controller', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons }] });
+                pollInput();
+                return document.activeElement !== before;
+              });
+              assert(dpadMoved, 'D-pad moves menu focus');
               await setPad([1]);
               await page.evaluate(() => pollInput());
               assert(await page.locator('#panel h1').isVisible(), 'Controller B goes back');

@@ -24,6 +24,11 @@ Route: intro → Silent Causeway → Ashen Cloister → Drowned Belfry → the B
 
 A stolen spear or bow lasts a few seconds. Your best time is saved on this device.
 
+## Neon combat practice (Milestone 1 work in progress)
+Open `http://localhost:8000/nighttail/neon/` for a separate training room. This does not replace the castle game or its saves. Defeat the ground guard, then continue to the laser drone; the drone checkpoint is saved separately on this device. Start or Restart clears that checkpoint. Controls are shown beneath the playfield; debug boxes and reduced-flash options are available there too.
+
+The fighter, guard, drone, environment and attacks are code-drawn placeholders, not finished sprite art or animations. The short synthesized tones are placeholder sound. The references folder contains the written visual index, not the original R01–R19 images; rights and transparency of those missing files cannot be checked. No reference image has been incorporated into this room. Hit reactions use simple knockback, not articulated ragdoll physics. The room still needs authored animation, trails, landing dust and a complete visual pass. No story or old save has been replaced.
+
 ## Files
 - `nighttail/game.js`: game rules (fixed 1/60 s step, areas, combat, weapon steal, boss), no drawing.
 - `nighttail/render.js`: drawing, sound, keyboard and touch input, screens.
