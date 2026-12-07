@@ -12,13 +12,13 @@
     jump:     { sheet:'hero', frames:[1, 3], rate:8,  loop:false, lean:1,   bob:[-2,-3], saber:[-4, 10, -0.8] },
     fall:     { sheet:'hero', frames:[3, 2], rate:8,  loop:true,  lean:-1,  bob:[0, 1],  saber:[-3, 8, -1.1] },
     land:     { sheet:'hero', frames:[2],    rate:4,  loop:false, lean:2,   bob:[3],     saber:[0, 16, 0.1] },
-    dash:     { sheet:'hero', frames:[2, 3], rate:4,  loop:true,  lean:6,   bob:[4, 4],  saber:[-8, 15, -0.3] },
+    dash:     { sheet:'hero', frames:[2, 3], rate:4,  loop:true,  lean:6,   bob:[4, 4],  saber:[-8, 15, -0.3], arc:{ r:38, a0:-0.9, a1:0.9, y:15, w:6 } },
     airDash:  { sheet:'hero', frames:[3, 2], rate:4,  loop:true,  lean:6,   bob:[2, 2],  saber:[-8, 14, -0.3] },
-    combo1:   { sheet:'atk',  frames:[0, 1, 2], rate:4, loop:false, lean:4, bob:[0, 1, 0], arc:{ r:22, a0:-1.1, a1:0.8, y:14, w:4 } },
-    combo2:   { sheet:'atk',  frames:[1, 2, 3], rate:4, loop:false, lean:5, bob:[0,-1, 0], arc:{ r:25, a0:0.9,  a1:-1.2, y:12, w:5 } },
-    combo3:   { sheet:'atk',  frames:[0, 2, 3], rate:5, loop:false, lean:7, bob:[-1,2, 1], arc:{ r:30, a0:-1.4, a1:1.1, y:14, w:6 } },
-    air:      { sheet:'atk',  frames:[1, 3, 2], rate:4, loop:false, lean:3, bob:[-2,0, 1], arc:{ r:24, a0:-1.6, a1:1.3, y:13, w:5 } },
-    heavy:    { sheet:'atk',  frames:[0, 1, 3], rate:7, loop:false, lean:8, bob:[2,-2, 2], arc:{ r:34, a0:-1.5, a1:1.2, y:13, w:7 } },
+    combo1:   { sheet:'atk',  frames:[0, 1, 2], rate:4, loop:false, lean:4, bob:[0, 1, 0], arc:{ r:31, a0:-1.1, a1:0.8, y:15, w:4 } },
+    combo2:   { sheet:'atk',  frames:[1, 2, 3], rate:4, loop:false, lean:5, bob:[0,-1, 0], arc:{ r:36, a0:0.9,  a1:-1.2, y:14, w:5 } },
+    combo3:   { sheet:'atk',  frames:[0, 2, 3], rate:5, loop:false, lean:7, bob:[-1,2, 1], arc:{ r:42, a0:-1.4, a1:1.1, y:15, w:6 } },
+    air:      { sheet:'atk',  frames:[1, 3, 2], rate:4, loop:false, lean:3, bob:[-2,0, 1], arc:{ r:34, a0:-1.6, a1:1.3, y:15, w:5 } },
+    heavy:    { sheet:'atk',  frames:[0, 1, 3], rate:7, loop:false, lean:8, bob:[2,-2, 2], arc:{ r:46, a0:-1.5, a1:1.2, y:15, w:7 } },
     laser:    { sheet:'atk',  frames:[2, 3, 1], rate:6, loop:false, lean:3, bob:[0, 0, 0], beam:true },
     hurt:     { sheet:'hero', frames:[3],    rate:6,  loop:false, lean:-5,  bob:[-2],    saber:[-6, 18, -1.2] },
     defeat:   { sheet:'hero', frames:[3],    rate:10, loop:false, lean:-8,  bob:[6],     saber:[-8, 22, -1.5] }
@@ -37,7 +37,14 @@
       const isBg = i => {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        return far(i) < 90 || (sat < 26 && r >= 120 && r <= 255);
+        if (far(i) < 52) return true;
+        if (sat >= 16 || r < 145) return false;
+        // Distinguish alternating grey/white checkerboard tiles from uniform cream/white armor
+        const x = (i / 4) % w, y = ((i / 4) - x) / w;
+        const l = x > 0 ? d[i - 4] : r, rt = x + 1 < w ? d[i + 4] : r;
+        const u = y > 0 ? d[i - w * 4] : r, dn = y + 1 < h ? d[i + w * 4] : r;
+        const lo = Math.min(r, l, rt, u, dn), hi = Math.max(r, l, rt, u, dn);
+        return lo <= 228 || (hi - lo) >= 12;
       };
       if (mode === 'bg') {
         let minX = w, minY = h, maxX = 0, maxY = 0;
@@ -108,19 +115,8 @@
           for (let x = (idx % 2) * qw; x < (idx % 2 + 1) * qw; x++) {
             const i = (y * w + x) * 4;
             if (!d[i + 3]) continue;
-            const r = d[i], g = d[i + 1], b = d[i + 2];
-            const sat = Math.max(r, g, b) - Math.min(r, g, b);
             if (x < fx0 - pad || x > fx1 + pad || y < fy0 - pad || y > fy1 + pad) {
               d[i + 3] = 0;
-            } else if (sat < 22 && r >= 135) {
-              // Inside the character bounds, strip neutral grey checkerboard unless surrounded by dark/colored armor outline
-              const n1 = y > 0 ? (y - 1) * w + x : y * w + x;
-              const n2 = y + 1 < h ? (y + 1) * w + x : y * w + x;
-              const s1 = Math.max(d[n1 * 4], d[n1 * 4 + 1], d[n1 * 4 + 2]) - Math.min(d[n1 * 4], d[n1 * 4 + 1], d[n1 * 4 + 2]);
-              const s2 = Math.max(d[n2 * 4], d[n2 * 4 + 1], d[n2 * 4 + 2]) - Math.min(d[n2 * 4], d[n2 * 4 + 1], d[n2 * 4 + 2]);
-              if ((s1 < 22 && d[n1 * 4] < 225) || (s2 < 22 && d[n2 * 4] < 225)) {
-                d[i + 3] = 0;
-              }
             }
           }
         }
@@ -159,9 +155,10 @@
     }
   }
 
-  function drawSlashArc(ctx, spec, phase, frameIdx) {
+  function drawSlashArc(ctx, spec, phase, frameIdx, attackName) {
     if (!spec || !spec.arc) return;
     const a = spec.arc;
+    const reach = (R && R.MOVES && attackName && R.MOVES[attackName]) ? R.MOVES[attackName].reach : a.r;
     ctx.save();
     ctx.translate(12, a.y);
     if (phase === 'startup') {
@@ -174,19 +171,19 @@
         ctx.strokeStyle = pass === 0 ? C.pink : pass === 1 ? C.cyan : C.cream;
         ctx.lineWidth = Math.max(1, a.w - pass * 2);
         ctx.lineCap = 'round';
-        ctx.arc(2, 0, a.r - pass * 2, Math.min(a.a0, a.a1), Math.max(a.a0, a.a1));
+        ctx.arc(2, 0, reach - pass * 2, Math.min(a.a0, a.a1), Math.max(a.a0, a.a1));
         ctx.stroke();
       }
       const tipA = frameIdx % 2 === 0 ? a.a1 : (a.a0 + a.a1) * 0.5;
       ctx.strokeStyle = C.cream; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.lineTo(2 + Math.cos(tipA) * (a.r + 3), Math.sin(tipA) * (a.r + 3));
+      ctx.lineTo(2 + Math.cos(tipA) * (reach + 3), Math.sin(tipA) * (reach + 3));
       ctx.stroke();
     } else if (phase === 'recovery') {
       ctx.globalAlpha = 0.45;
       ctx.strokeStyle = C.cyan; ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(2, 0, a.r, Math.min(a.a0, a.a1) + 0.3, Math.max(a.a0, a.a1));
+      ctx.arc(2, 0, reach, Math.min(a.a0, a.a1) + 0.3, Math.max(a.a0, a.a1));
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
@@ -309,7 +306,7 @@
           r(20, 12, 400, 2, C.cream);
         }
       } else if (attack) {
-        drawSlashArc(ctx, ANIM_PACK[attack] || spec, phase, stepIdx);
+        drawSlashArc(ctx, ANIM_PACK[attack] || spec, phase, stepIdx, attack);
       } else if (spec.saber) {
         ctx.save();
         ctx.translate(spec.saber[0], spec.saber[1]);

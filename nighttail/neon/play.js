@@ -206,12 +206,13 @@
     if (!last) last=time;
     const delta=Math.min((time-last)/1000,0.1); last=time;
     pollGamepad();
-    if (game && !paused && game.mode==='play' && !document.hidden) {
+    if (game && !paused && !document.hidden) {
+      const prevMode=game.mode;
       accumulator+=delta; let steps=0;
       while(accumulator>=R.STEP && steps<5){
         R.step(game,input); stepEffects(); accumulator-=R.STEP; steps++;
         const p=game.player;
-        if(p.dash && game.tick%2===0) spawnTrail(p);
+        if(game.mode==='play' && p.dash && game.tick%2===0) spawnTrail(p);
         for(const event of game.events) {
           sound(event);
           if(event==='land') spawnDust(p.x+9,p.y+30,6,'#f5f4ec',70);
@@ -221,9 +222,9 @@
         game.events.length=0;
       }
       if(steps===5) accumulator=0;
-      if(game.mode==='clear'){saveCheckpoint(1);clearInputs();panel('Guard defeated','Checkpoint reached. The laser drone is next. Jump or use the ledges to line up your laser.',['continue']);}
-      if(game.mode==='win'){clearInputs();panel('Room cleared','Both opponents defeated. Practice again or return to the castle.',['restart']);}
-      if(game.mode==='dead'){clearInputs();panel('Defeated','Retry from your latest checkpoint.',['retry','restart']);}
+      if(prevMode==='play' && game.mode==='clear'){saveCheckpoint(1);clearInputs();panel('Guard defeated','Checkpoint reached. The laser drone is next. Jump or use the ledges to line up your laser.',['continue']);}
+      if(prevMode==='play' && game.mode==='win'){clearInputs();panel('Room cleared','Both opponents defeated. Practice again or return to the castle.',['restart']);}
+      if(prevMode==='play' && game.mode==='dead'){clearInputs();panel('Defeated','Retry from your latest checkpoint.',['retry','restart']);}
     }
     if(game){
       $('health').textContent='Health: '+game.player.hp+' / 5';
