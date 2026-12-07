@@ -4,7 +4,7 @@
   const R = window.NeonRules;
   const C = { bg:'#10102b', purple:'#30204d', cyan:'#22dde8', pink:'#f02b96', orange:'#ff8a30', cream:'#f5f4ec', muted:'#665486' };
   const sheets = {};
-  function loadSheet(key, src, keyBg) {
+  function loadSheet(key, src, mode) {
     if (typeof Image === 'undefined') return;
     const img = new Image();
     img.onload = () => {
@@ -12,29 +12,78 @@
       if (!w || !h) return;
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
-      if (keyBg) {
-        const px = c.getImageData(0, 0, w, h), d = px.data, [kr, kg, kb] = d;
-        const far = i => Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb);
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const neutral = Math.max(r, g, b) - Math.min(r, g, b) < 18 && r > 175;
-          if (far(i) < 90 || neutral) d[i + 3] = 0;
+      const px = c.getImageData(0, 0, w, h), d = px.data, [kr, kg, kb] = d;
+      const far = i => Math.abs(d[i] - kr) + Math.abs(d[i + 1] - kg) + Math.abs(d[i + 2] - kb);
+      const isBg = i => {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        return far(i) < 90 || (sat < 18 && r >= 135 && r <= 248);
+      };
+      if (mode === 'bg') {
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+          if (sat > 35 || d[i + 2] < 120) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
         }
-        c.putImageData(px, 0, 0);
+        sheets.bg = { cv, sx: minX + 4, sy: minY + 4, sw: Math.max(64, maxX - minX - 8), sh: Math.max(64, maxY - minY - 8) };
+        return;
       }
-      sheets[key] = cv;
+      const seen = new Uint8Array(w * h), q = new Int32Array(w * h);
+      let qh = 0, qt = 0;
+      const push = (x, y) => {
+        const p = y * w + x;
+        if (!seen[p] && isBg(p * 4)) { seen[p] = 1; q[qt++] = p; }
+      };
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      while (qh < qt) {
+        const p = q[qh++], x = p % w, y = (p - x) / w;
+        d[p * 4 + 3] = 0;
+        if (x > 0) push(x - 1, y);
+        if (x + 1 < w) push(x + 1, y);
+        if (y > 0) push(x, y - 1);
+        if (y + 1 < h) push(x, y + 1);
+      }
+      c.putImageData(px, 0, 0);
+      const frames = [];
+      for (let idx = 0; idx < 4; idx++) {
+        const qw = Math.floor(w / 2), qh2 = Math.floor(h / 2);
+        const x0 = (idx % 2) * qw + 8, y0 = Math.floor(idx / 2) * qh2 + 8;
+        const x1 = x0 + qw - 16, y1 = y0 + qh2 - 16;
+        let fx0 = x1, fy0 = y1, fx1 = x0, fy1 = y0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+          if (d[(y * w + x) * 4 + 3] > 0) {
+            if (x < fx0) fx0 = x;
+            if (x > fx1) fx1 = x;
+            if (y < fy0) fy0 = y;
+            if (y > fy1) fy1 = y;
+          }
+        }
+        if (fx1 > fx0 && fy1 > fy0) {
+          const fw = fx1 - fx0 + 1, fh = fy1 - fy0 + 1;
+          frames.push({ sx: fx0, sy: fy0, sw: Math.min(fw, Math.round(fh * 0.85)), sh: fh });
+        }
+      }
+      sheets[key] = { cv, frames };
     };
     img.src = src;
   }
-  loadSheet('bg', '../docs/references/2.jpg', false);
-  loadSheet('hero', '../docs/references/4.png', true);
-  loadSheet('guard', '../docs/references/8.png', true);
-  loadSheet('drone', '../docs/references/13.png', true);
+  loadSheet('bg', '../docs/references/2.jpg', 'bg');
+  loadSheet('hero', '../docs/references/4.png', 'sprite');
+  loadSheet('guard', '../docs/references/8.png', 'sprite');
+  loadSheet('drone', '../docs/references/13.png', 'sprite');
 
   function drawQuad(ctx, sheet, idx, dx, dy, dw, dh) {
-    const sw = Math.floor(sheet.width / 2), sh = Math.floor(sheet.height / 2);
-    const sx = (idx % 2) * sw, sy = Math.floor(idx / 2) * sh;
-    ctx.drawImage(sheet, sx + 8, sy + 8, sw - 16, sh - 16, Math.round(dx), Math.round(dy), dw, dh);
+    if (!sheet || !sheet.frames || !sheet.frames.length) return false;
+    const f = sheet.frames[idx % sheet.frames.length];
+    ctx.drawImage(sheet.cv, f.sx, f.sy, f.sw, f.sh, Math.round(dx), Math.round(dy), dw, dh);
+    return true;
   }
 
   function draw(ctx, game, alpha, options, dust, trails) {
@@ -46,8 +95,8 @@
     }
     r(-4,-4,488,278,C.bg);
     if (sheets.bg) {
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(sheets.bg, 0, 0, 480, 224);
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(sheets.bg.cv, sheets.bg.sx, sheets.bg.sy, sheets.bg.sw, sheets.bg.sh, 0, 0, 480, 224);
       ctx.globalAlpha = 1;
     } else {
       for(let n=0;n<10;n++) {
