@@ -37,7 +37,7 @@
       const isBg = i => {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        return far(i) < 90 || (sat < 18 && r >= 135 && r <= 248);
+        return far(i) < 90 || (sat < 26 && r >= 120 && r <= 255);
       };
       if (mode === 'bg') {
         let minX = w, minY = h, maxX = 0, maxY = 0;
@@ -60,8 +60,9 @@
         const p = y * w + x;
         if (!seen[p] && isBg(p * 4)) { seen[p] = 1; q[qt++] = p; }
       };
-      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      const mw = Math.floor(w / 2), mh = Math.floor(h / 2);
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); push(x, mh); if (mh > 0) push(x, mh - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); push(mw, y); if (mw > 0) push(mw - 1, y); }
       while (qh < qt) {
         const p = q[qh++], x = p % w, y = (p - x) / w;
         d[p * 4 + 3] = 0;
@@ -69,6 +70,20 @@
         if (x + 1 < w) push(x + 1, y);
         if (y > 0) push(x, y - 1);
         if (y + 1 < h) push(x, y + 1);
+      }
+      // Remove isolated low-saturation checkerboard islands outside the character silhouette
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (!d[i + 3]) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        if (sat < 14 && r >= 150 && r <= 242) {
+          const x0 = Math.max(0, x - 3), x1 = Math.min(w - 1, x + 3);
+          const y0 = Math.max(0, y - 3), y1 = Math.min(h - 1, y + 3);
+          if (!d[(y * w + x0) * 4 + 3] || !d[(y * w + x1) * 4 + 3] || !d[(y0 * w + x) * 4 + 3] || !d[(y1 * w + x) * 4 + 3]) {
+            d[i + 3] = 0;
+          }
+        }
       }
       c.putImageData(px, 0, 0);
       const frames = [];
