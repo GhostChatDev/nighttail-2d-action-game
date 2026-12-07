@@ -49,7 +49,7 @@ test('gamepad layout, virtual thumbstick deadzone/jump edges, overlay lockout, a
   const neonPlay = readFileSync(new URL('../nighttail/neon/play.js', import.meta.url), 'utf8');
   const rootHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(neonHtml.includes('id="stickZone"') && neonHtml.includes('id="stickKnob"') && neonHtml.includes('class="cluster"'));
-  assert.match(rootHtml, /<a[^>]+href="nighttail\/neon\/"[^>]*>NIGHTTAIL · NEON<\/a>/);
+  assert.match(rootHtml, /label:'NIGHTTAIL · NEON',kind:'gold',run:\(\)=>\{location\.href='nighttail\/neon\/'\}/);
 
   const els = {};
   const makeEl = id => ({
