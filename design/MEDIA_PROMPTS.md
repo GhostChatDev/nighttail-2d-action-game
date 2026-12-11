@@ -46,3 +46,12 @@ The same small monkey courier hero as the reference: same dark blue hooded scarf
 ```text
 The same small monkey courier hero as the reference: same dark blue hooded scarf, brown fur, long curled tail and glowing cyan short sword, same proportions and painted 2D style. Now slashing the sword forward in a wide horizontal swing with a short cyan arc, side view facing right, full body, centered, on a flat pure magenta #FF00FF background. No shadow, no text, no border, no other objects.
 ```
+
+## design/neon-reference.jpg
+- Picture made 2026-12-11 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 16:9
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+A full gameplay screen mockup of an original 2D side-scrolling action platformer called Nighttail, in crisp 16-bit pixel art with chunky square pixels and a limited neon palette of deep navy #10102B, dark purple #30204D, neon cyan #22DDE8, bright pink #F02B96, warm orange #FF8A30 and cream white #F5F4EC. The scene: a rain-slick industrial rooftop at night in a neon city, the hero is a small brown monkey courier with a long curled tail, wearing a cream-white courier outfit with a bright pink headband and gloves and glowing cyan eyes, mid-run to the right holding a short cyan energy sword with a cyan motion trail behind him; ahead of him on the rooftop stands one armored guard in dark purple armor with a cyan visor and pink gauntlets holding a long spear, winding up an attack with a small orange warning glow. Background layers: a quiet dark purple cyberpunk skyline with a few cyan and pink neon signs, distant antenna towers, and a large pale moon; the middle of the screen stays open for play. Foreground floor: bright-edged rooftop tiles with a cyan top edge line, vents and crates at the far right. HUD along the top edge: at top left a small cream health bar of five segments inside a dark navy frame with a tiny monkey portrait, at top center the area name, at top right a dart ammunition counter and a pause button, all in the same pixel style. Cool neon rim lighting on the characters, wet reflections of cyan and pink on the rooftop floor, background quieter and darker than the combat silhouettes. Wide 16:9 framing, side-on camera, hero left of center and guard right of center. No watermark, no border, no real brands, no existing game characters, no readable paragraphs of text.
+```
