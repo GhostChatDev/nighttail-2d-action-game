@@ -95,7 +95,7 @@
     moon = b.dataset.moon; document.querySelectorAll('.moon').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   }));
   function setScreen(name) { shown = name; show(name); running = name === ''; if (running) { last = 0; acc = 0; } }
-  function start() { unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1); setScreen(''); }
+  function start() { unlockAudio(); g = NT.create(moon, (Date.now() & 0xffff) + 1); $('moonTag').textContent = moon === 'blood' ? 'Blood Moon' : 'Pale Moon'; setScreen(''); }
   function pause() { if (!running) return; setScreen('pause'); }
   function resume() { unlockAudio(); setScreen(''); }
   $('startBtn').addEventListener('click', start);

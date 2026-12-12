@@ -13,6 +13,7 @@
 canvas{display:block;width:100%;height:100%;touch-action:none;background:#0d0b1f;image-rendering:pixelated;image-rendering:crisp-edges}
 /* Invisible tap target over the PAUSE box the canvas HUD draws top-right. */
 #pauseBtn{position:absolute;top:0;right:0;width:88px;height:48px;min-height:48px;background:transparent;border:0;opacity:0;z-index:2}
+#moonTag{position:absolute;right:8px;bottom:4px;margin:0;font:bold 11px/1 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#f0f0f0;background:#1a1a2a;border:1px solid #6a6a80;padding:3px 6px;pointer-events:none}
 #pauseBtn:focus-visible{opacity:1;background:transparent;outline:2px solid var(--accent)}
 button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;transition:background .15s,transform .15s}
 button:hover{background:#2f2350}button:active{transform:scale(.96);background:#3b2c63}button:disabled{opacity:.45;cursor:default}
@@ -38,6 +39,7 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
   <div id="stage">
     <canvas id="c" width="960" height="540" aria-label="Nighttail game"></canvas>
     <button id="pauseBtn" aria-label="Pause"></button>
+    <p id="moonTag" aria-live="polite">Pale Moon</p>
     <div class="screen on" id="title"><div class="card">
       <h1>Nighttail</h1>
       <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
