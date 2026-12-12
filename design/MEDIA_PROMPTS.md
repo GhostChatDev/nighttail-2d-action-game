@@ -127,3 +127,12 @@ Far background layer for a side-scrolling game, in crisp 16-bit pixel art matchi
 ```text
 Middle background layer for a side-scrolling game, in crisp 16-bit pixel art matching the reference picture: a row of mid-height city buildings in #3b3050 and #2a2440 with rows of windows lit cyan #3fe0f0 and pink #f0508c, rooftop neon signs with abstract unreadable glyphs glowing cyan and hot pink, a water tower, antennas and AC units on the roofs. The buildings fill the bottom 70 percent of the picture; the top 30 percent above them is flat pure magenta #FF00FF so it can be cut out. Wide 16:9, straight-on side view. No characters, no moon, no sky, no rain, no readable text, no letters, no border, no watermark.
 ```
+
+## design/art/rooftop-props.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 16:9, reference design/reference.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+A sprite sheet of rooftop props in crisp 16-bit pixel art with a dark 1-pixel outline, matching the reference picture, laid out in a neat row with clear magenta gaps between them: a small grey stone roof hut with a grey metal door and a small vent, a stack of three wooden crates (#8a6a4a), a grey metal pipe bending in an L shape, and a floor air vent grille. Side view, wet night lighting with cyan #3fe0f0 rim highlights and violet shadows. Flat pure magenta #FF00FF background between and around every prop. No characters, no floor, no text, no border, no shadows on the ground.
+```
