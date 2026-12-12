@@ -81,8 +81,10 @@
     b.addEventListener('click', e => e.preventDefault());
   });
   const padState = window.NTPad.makeState();
-  const padAct = { down, up, dir: d => { inp.left = d < 0; inp.right = d > 0; },
-    start: () => { if (running) pause(); else if (g && shown === 'pause') resume(); else if (shown === 'title') start(); } };
+  const menuPress = () => { const id = window.NTPad.menuButton(shown, running); if (id) { $(id).click(); return true; } return false; };
+  const padAct = { up, dir: d => { inp.left = d < 0; inp.right = d > 0; },
+    down: k => { if (k === 'jump' && !running && menuPress()) return; down(k); },
+    start: () => { if (running) pause(); else menuPress(); } };
   function pollPad() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     window.NTPad.poll((pads && [...pads].find(Boolean)) || null, padState, padAct); // no pad: held inputs are released

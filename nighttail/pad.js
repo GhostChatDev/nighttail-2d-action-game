@@ -19,6 +19,9 @@
     const d = ax < -STICK_DEAD_ZONE || pressed(14) ? -1 : ax > STICK_DEAD_ZONE || pressed(15) ? 1 : 0;
     if (d !== st.stick) { act.dir(d); st.stick = d; }
   }
-  const api = { PAD, makeState, poll, release };
+  // Start or A on a menu screen presses that screen's main button (by element id).
+  const MENU = { title: 'startBtn', pause: 'resumeBtn', clear: 'nextBtn', dead: 'retryBtn', ending: 'againBtn' };
+  function menuButton(shown, running) { return running ? null : MENU[shown] || null; }
+  const api = { PAD, MENU, makeState, poll, release, menuButton };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NTPad = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,6 +18,15 @@ test('unplugging a controller releases held run and jump', () => {
   assert.equal(r.inp.right, false); assert.equal(r.inp.left, false); assert.equal(r.held.size, 0);
 });
 
+test('controller Start/A has a button on every menu screen, none while playing', () => {
+  assert.equal(Pad.menuButton('clear', false), 'nextBtn');
+  assert.equal(Pad.menuButton('dead', false), 'retryBtn');
+  assert.equal(Pad.menuButton('ending', false), 'againBtn');
+  assert.equal(Pad.menuButton('title', false), 'startBtn');
+  assert.equal(Pad.menuButton('pause', false), 'resumeBtn');
+  assert.equal(Pad.menuButton('', true), null);
+});
+
 test('d-pad left and buttons press and release normally', () => {
   const r = rig();
   Pad.poll(pad([14, 2]), r.st, r.act); assert.equal(r.inp.left, true); assert.ok(r.held.has('slash'));
