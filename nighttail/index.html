@@ -9,10 +9,12 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;overflow:hidden}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #stage{position:relative;display:grid;place-items:center;min-height:0}
-canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:16/9;touch-action:none;background:#140f2b;image-rendering:auto}
-.hud{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;font-variant-numeric:tabular-nums}
-.hud span{background:rgba(13,11,31,.7);border:1px solid var(--border);border-radius:var(--r);padding:0 8px}
-.hud button{pointer-events:auto}
+#stage{width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none;background:#0d0b1f;image-rendering:pixelated;image-rendering:crisp-edges}
+/* Invisible tap target over the PAUSE box the canvas HUD draws top-right. */
+#pauseBtn{position:absolute;top:0;right:0;width:88px;height:48px;min-height:48px;background:transparent;border:0;opacity:0;z-index:2}
+#moonTag{position:absolute;right:8px;bottom:4px;margin:0;font:bold 11px/1 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#f0f0f0;background:#1a1a2a;border:1px solid #6a6a80;padding:3px 6px;pointer-events:none}
+#pauseBtn:focus-visible{opacity:1;background:transparent;outline:2px solid var(--accent)}
 button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;transition:background .15s,transform .15s}
 button:hover{background:#2f2350}button:active{transform:scale(.96);background:#3b2c63}button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -36,10 +38,8 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
 <div id="app">
   <div id="stage">
     <canvas id="c" width="960" height="540" aria-label="Nighttail game"></canvas>
-    <div class="hud" aria-live="polite">
-      <span id="hp">♥ 5</span><span id="area">Silent Causeway</span><span id="ammo">Darts 8</span>
-      <button id="pauseBtn" aria-label="Pause">II</button>
-    </div>
+    <button id="pauseBtn" aria-label="Pause"></button>
+    <p id="moonTag" aria-live="polite">Pale Moon</p>
     <div class="screen on" id="title"><div class="card">
       <h1>Nighttail</h1>
       <p><b>Setup:</b> Rook, a monkey courier, slips into Vesper Keep at midnight to find his sister Mira.</p>
@@ -68,7 +68,9 @@ button.primary{background:var(--accent);color:var(--bg);border-color:var(--accen
   </div>
 </div>
 <script src="game.js"></script>
+<script src="pad.js"></script>
 <script src="floor-tile.js"></script>
+<script src="hud.js"></script>
 <script src="render.js"></script>
 </body>
 </html>
