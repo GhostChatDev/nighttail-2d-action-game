@@ -100,3 +100,12 @@ The same monkey ninja as the reference picture, same colors, proportions, outfit
 ```text
 One tall armoured soldier in crisp 16-bit pixel art with chunky square pixels and a dark 1-pixel outline, in the same style as the enemy in the reference picture: bulky dark purple armour plates (#3b3050 and #5a3a8e), a rounded helmet with a glowing cyan #3fe0f0 visor slit, thin hot pink #f0508c glow lines on the armour, pink gloves, holding a long wooden spear with a silver blade upright in a guard stance. Side view facing LEFT, full body, centered. Flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no sparks, no scenery.
 ```
+
+## design/art/soldier-thrust.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 1:1, reference design/art/soldier-idle.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+The same armoured soldier as the reference picture, same colors, proportions, armour and pixel-art style: dark purple armour, cyan #3fe0f0 visor, hot pink #f0508c glow lines and gloves. Now lunging forward in a spear thrust, the long spear held level and pushed far forward with the silver blade pointing left, front knee bent. Side view facing LEFT, full body, centered. Crisp 16-bit pixel art with a dark 1-pixel outline. Flat pure magenta #FF00FF background. No shadow, no text, no border, no sparks, no scenery.
+```
