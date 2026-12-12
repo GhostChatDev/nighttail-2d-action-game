@@ -80,14 +80,12 @@
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
     b.addEventListener('click', e => e.preventDefault());
   });
-  const PAD = { 0: 'jump', 2: 'slash', 1: 'dart', 5: 'dash', 7: 'dash', 3: 'steal' }, padWas = {};
-  let padStick = 0;
+  const padState = window.NTPad.makeState();
+  const padAct = { down, up, dir: d => { inp.left = d < 0; inp.right = d > 0; },
+    start: () => { if (running) pause(); else if (g && shown === 'pause') resume(); else if (shown === 'title') start(); } };
   function pollPad() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : []; const gp = pads && [...pads].find(Boolean); if (!gp) return;
-    for (const i in PAD) { const now = !!(gp.buttons[i] && gp.buttons[i].pressed); if (now && !padWas[i]) down(PAD[i]); if (!now && padWas[i]) up(PAD[i]); padWas[i] = now; }
-    const st = gp.buttons[9] && gp.buttons[9].pressed; if (st && !padWas.st) { if (running) pause(); else if (g && shown === 'pause') resume(); else if (shown === 'title') start(); } padWas.st = st;
-    const ax = gp.axes[0] || 0, dir = ax < -0.4 || (gp.buttons[14] && gp.buttons[14].pressed) ? -1 : ax > 0.4 || (gp.buttons[15] && gp.buttons[15].pressed) ? 1 : 0;
-    if (dir !== padStick) { inp.left = dir < 0; inp.right = dir > 0; padStick = dir; }
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    window.NTPad.poll((pads && [...pads].find(Boolean)) || null, padState, padAct); // no pad: held inputs are released
   }
 
   // ---- Screens ----
