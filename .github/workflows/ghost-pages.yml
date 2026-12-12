@@ -1,7 +1,7 @@
 name: Ghost Pages
 on:
   push:
-    branches: ["ghost-code/**"]
+    branches: ["ghost-publish"]
   workflow_dispatch:
 # Least privilege (zizmor): the token only reads the code; a job asks for more only when it needs it.
 permissions:
