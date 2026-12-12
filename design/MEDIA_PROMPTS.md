@@ -109,3 +109,12 @@ One tall armoured soldier in crisp 16-bit pixel art with chunky square pixels an
 ```text
 The same armoured soldier as the reference picture, same colors, proportions, armour and pixel-art style: dark purple armour, cyan #3fe0f0 visor, hot pink #f0508c glow lines and gloves. Now lunging forward in a spear thrust, the long spear held level and pushed far forward with the silver blade pointing left, front knee bent. Side view facing LEFT, full body, centered. Crisp 16-bit pixel art with a dark 1-pixel outline. Flat pure magenta #FF00FF background. No shadow, no text, no border, no sparks, no scenery.
 ```
+
+## design/art/sky-far.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 16:9, reference design/reference.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+Far background layer for a side-scrolling game, in crisp 16-bit pixel art matching the reference picture: a night sky gradient from #1e1838 at the top to #3a2550 at the horizon with drifting purple #5a3a6e pixel clouds, a big full moon #f2eed8 with a soft glow in the upper right, and along the bottom half a dark purple city skyline (#2a2440) with small lit windows and two tall radio towers with red #e03040 tip lights. The lower quarter is plain dark #2a2440 building bases. Wide 16:9, straight-on side view, even lighting. No characters, no rooftop floor, no text, no signs with letters, no border, no watermark.
+```
