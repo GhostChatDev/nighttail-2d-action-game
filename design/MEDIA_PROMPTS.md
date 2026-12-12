@@ -118,3 +118,12 @@ The same armoured soldier as the reference picture, same colors, proportions, ar
 ```text
 Far background layer for a side-scrolling game, in crisp 16-bit pixel art matching the reference picture: a night sky gradient from #1e1838 at the top to #3a2550 at the horizon with drifting purple #5a3a6e pixel clouds, a big full moon #f2eed8 with a soft glow in the upper right, and along the bottom half a dark purple city skyline (#2a2440) with small lit windows and two tall radio towers with red #e03040 tip lights. The lower quarter is plain dark #2a2440 building bases. Wide 16:9, straight-on side view, even lighting. No characters, no rooftop floor, no text, no signs with letters, no border, no watermark.
 ```
+
+## design/art/city-mid.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 16:9, reference design/reference.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+Middle background layer for a side-scrolling game, in crisp 16-bit pixel art matching the reference picture: a row of mid-height city buildings in #3b3050 and #2a2440 with rows of windows lit cyan #3fe0f0 and pink #f0508c, rooftop neon signs with abstract unreadable glyphs glowing cyan and hot pink, a water tower, antennas and AC units on the roofs. The buildings fill the bottom 70 percent of the picture; the top 30 percent above them is flat pure magenta #FF00FF so it can be cut out. Wide 16:9, straight-on side view. No characters, no moon, no sky, no rain, no readable text, no letters, no border, no watermark.
+```
