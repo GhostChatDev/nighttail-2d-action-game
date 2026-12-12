@@ -239,7 +239,6 @@
       spr(hit ? base + 'Hit' : base, cx, y + f.h, f.face, -1, '#3b3050', f.w, f.h); ctx.globalAlpha = 1;
       if (f.flash > 0 && !R.calm.on) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(r0(x), r0(y), f.w, f.h); }
       if (!f.dead && NT.weakened && NT.weakened(f)) window.NTHUD.text(ctx, 'STEAL', r0(cx) - 17, r0(y) - 28, '#ffd36b');
-      if (!f.dead) { ctx.fillStyle = '#1a1a2a'; ctx.fillRect(r0(x), r0(y) - 20, f.w, 3); ctx.fillStyle = P.pink; ctx.fillRect(r0(x), r0(y) - 20, r0(f.w * f.hp / f.max), 3); }
     }
     const b = g.boss;
     if (b && !b.dead) {
