@@ -73,3 +73,12 @@ One small monkey ninja in crisp 16-bit pixel art with chunky square pixels and a
 ```text
 The same monkey ninja as the reference picture, same colors, proportions, outfit and pixel-art style: brown fur, white gi, hot pink #f0508c headband with tails, pink hand wraps, long curled tail, glowing cyan #3fe0f0 katana. Now running fast mid-stride, leaning forward, katana held back, side view facing right, full body, centered. Crisp 16-bit pixel art with a dark 1-pixel outline. Flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no scenery.
 ```
+
+## design/art/hero-jump.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 1:1, reference design/art/hero-idle.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+The same monkey ninja as the reference picture, same colors, proportions, outfit and pixel-art style: brown fur, white gi, hot pink #f0508c headband with tails, pink hand wraps, long curled tail, glowing cyan #3fe0f0 katana. Now in mid-air jumping, knees tucked up, tail curled above, katana held up, side view facing right, full body, centered. Crisp 16-bit pixel art with a dark 1-pixel outline. Flat pure magenta #FF00FF background. No shadow, no text, no border, no scenery.
+```
