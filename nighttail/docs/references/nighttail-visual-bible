@@ -1,0 +1,55 @@
+# Nighttail — Visual Reference Map & Ghost Gamer Build Guide
+
+## 1. Repository & Safety Rules
+- Target repository: `GhostChatDev/nighttail-2d-action-game`
+- Target game folder: `/nighttail/` (do NOT overwrite or break the root game).
+- Always work on the Ghost Code branch with a draft PR; never merge to `main`.
+- Preserve existing working features and saves unless explicitly approved.
+- Use *Mega Man Zero 4* / *Dead Cells* only as broad inspiration for speed, responsiveness, and readability. Do NOT copy copyrighted characters, art, music, or exact animations.
+
+## 2. Where the Reference Photos Live
+- Original reference images are stored in the repository under `nighttail/docs/references/` (when uploaded) and/or attached to the Ghost Code session.
+- Always count and verify the actual image files present before building. Never invent missing images or assume a checkerboard background is real transparency.
+
+### Reference Index (verify against actual files)
+- **R01** — White neon fighter (cyan eyes, pink headband & gloves) in neon city → Main hero silhouette & color identity
+- **R02** — Pixel-art rooftop & cyberpunk skyline → Rooftop stage composition
+- **R03** — Martial artist character sheet (white outfit, pink belt/hair, cyan trim; multi-angle) → Proportions & turnaround consistency
+- **R04** — Fighter punching across rooftops with flowing headband & cyan trail → Attack exaggeration & speed lines
+- **R05** — Pixel-art running poses of white fighter → Run cycle & in-game scale
+- **R06** — Fighting silhouettes (punches, low stance, high kick) → Martial arts key poses
+- **R07** — Guard, punch, hurt, knockdown, recovery poses → Combat & hit-reaction states
+- **R08** — Dark sword fighter (cyan blades, glowing eyes, pink scarf) → Rival / playable / elite design
+- **R09** — Heavy purple fighter (pink fists, ground-slam poses) → Heavy slam enemy
+- **R10** — Armored purple guard (visor, long weapon) → Patrol weapon guard
+- **R11** — Orange-coated sword fighter (cyan blade) → Fast sword rival / boss
+- **R12** — Long-armed claw creature (reaching & lunging) → Long-reach agile enemy
+- **R13** — Hovering laser drone (idle, charge, beam, damaged) → Aerial laser enemy
+- **R14** — Neon HUD sheet (health bar, icons, portrait, digits, frames) → UI & HUD style
+- **R15** — Industrial rooftop tiles (platforms, stairs, ladders, fences, vents, crates, arrow pad) → Level tileset
+- **R16** — Rainy neon night market (stalls, signs, wet street, skyline) → Story 1 market mood & parallax
+- **R17** — Pixel-art combat VFX (hit bursts, cyan ring, sparks, dust, slash) → Impact & movement VFX
+- **R18** — Dark armored fighter (cyan mask, orange chest, oversized pink gauntlet) → Heavy boss / rival
+- **R19** — Neon dojo / sanctuary with city view & training dummies → Safe hub & training room
+
+## 3. Consistency Rules
+- **Style:** Unified 2D pixel art with crisp nearest-neighbor rendering and consistent apparent pixel scale.
+- **Working palette:** Deep navy (`#10102B`), dark purple (`#30204D`), neon cyan (`#22DDE8`), bright pink (`#F02B96`), warm orange (`#FF8A30`), light white/cream (`#F5F4EC`).
+- **Readability priority:** 1) Gameplay clarity, 2) Character identity, 3) Pixel consistency, 4) Reference fidelity, 5) Extra decoration.
+- **Protagonist rule:** Do not silently erase Rook or existing Nighttail story files. If neon references conflict with existing assets, keep existing work intact or separate cleanly and report the decision clearly.
+
+## 4. Combat, Animation & Hybrid Physics Rules
+- **Animation:** Data-driven frame/pose system with stable pivots, timing, and event hooks (hitbox, VFX, SFX). Label any temporary placeholder clearly—never call single-image squash/rotation a complete animation pack.
+- **Hybrid ragdoll motion:** Authored animation controls gameplay and collision (precise, responsive). Add secondary physics for headband/scarf/coat/tail and controlled hit/defeat reactions.
+- **Combat:** 3-hit distinct ground combo, air attack, dash attack, heavy/charged attack, and directional laser aiming (at minimum left/right; full directional if controls stay clean). Every attack has defined startup, active, and recovery windows with synced hitboxes.
+- **Game feel:** Restrained hit-stop, crisp VFX, readable enemy telegraphs, fair recovery openings, and reduced-motion/flash options.
+- **Debug overlay:** Dev toggle for collision boxes, attack hitboxes, hurtboxes, animation state, and attack phase.
+
+## 5. Build Order (Milestone by Milestone)
+1. **Audit:** Inspect repo + reference files, confirm counts/transparency, and list gaps.
+2. **Milestone 1 (Vertical Slice):** 1 playable fighter, 1 neon rooftop/market room, 1 ground enemy, 1 laser drone, 3-hit combo + laser + dash, HUD, desktop + mobile touch controls, debug hitboxes, and automated + browser checks.
+3. **Milestone 2 (Full Animation & Roster):** Complete animation pack + enemy roster (R09–R13, R18, rival).
+4. **Milestone 3 (Story 1 Complete):** Full opening, levels, sanctuary (R19), checkpoints, boss, ending, and save state.
+5. **Milestone 4 (Story 2 Complete):** Distinct environments, mechanics, enemies, bosses, ending, and Story 1 regression tests.
+6. **Milestone 5 (Story 3 Complete):** Final environments, challenges, climax, complete ending, and full Stories 1–2 regression tests.
+7. **Milestone 6 (Final Polish):** Cross-device browser checks, consistency audit, bug fixes, and honest completion report.

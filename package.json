@@ -1,0 +1,10 @@
+{
+  "name": "nighttail-2d-action-game",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Nighttail: The Hollow Crown, a browser castle action game",
+  "scripts": {
+    "test": "node --test tests/nighttail-playthrough.test.mjs tests/nighttail-floor-art.test.mjs tests/nighttail-file-origin.test.mjs tests/neon-rules.test.mjs tests/nighttail-pad.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

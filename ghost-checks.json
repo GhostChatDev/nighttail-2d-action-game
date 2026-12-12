@@ -1,0 +1,7 @@
+{"checks":[
+  {"item":1,"for":"the game at /nighttail/ loads with no console errors","steps":[{"go":"/nighttail/"},{"see":"Nighttail"},{"see":"Pale Moon"},{"shot":"nighttail title"}]},
+  {"item":5,"for":"sword, darts, dash, double jump, weapon steal and the Pale/Blood Moon choice work","steps":[{"go":"/nighttail/"},{"click":"Blood Moon"},{"click":"Start"},{"wait":800},{"press":"x"},{"press":"c"},{"press":"z"},{"wait":1500},{"see":"Blood"},{"shot":"nighttail playing"}]},
+  {"item":6,"for":"touch buttons and keyboard both work","steps":[{"go":"/nighttail/"},{"click":"Start"},{"wait":600},{"press":"Escape"},{"see":"Resume"},{"click":"Resume"},{"notSee":"Resume"}]},
+  {"item":2,"for":"Nighttail has a playable combat slice with a fighter, neon room, ground enemy and laser drone","steps":[{"go":"/nighttail/neon/"},{"see":"Neon training room"},{"click":"Start"},{"see":"Ground guard"},{"press":"j"},{"shot":"neon combat"}]},
+  {"item":3,"for":"keyboard and touch controls, HUD, pause, retry, checkpoint and debug hitboxes work","size":"phone","steps":[{"go":"/nighttail/neon/"},{"click":"Start"},{"click":"Strike"},{"click":"Debug boxes"},{"click":"Pause"},{"see":"Paused"},{"click":"Continue"},{"notSee":"Paused"},{"shot":"neon phone controls"}]}
+]}
