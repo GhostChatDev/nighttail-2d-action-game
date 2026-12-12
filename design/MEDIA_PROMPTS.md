@@ -91,3 +91,12 @@ The same monkey ninja as the reference picture, same colors, proportions, outfit
 ```text
 The same monkey ninja as the reference picture, same colors, proportions, outfit and pixel-art style: brown fur, white gi, hot pink #f0508c headband with tails, pink hand wraps, long curled tail. Now lunging forward in a horizontal sword slash, both arms extended forward, the glowing cyan #3fe0f0 katana held straight out in front at chest height, side view facing right, full body, centered. Crisp 16-bit pixel art with a dark 1-pixel outline. No arc trail effect. Flat pure magenta #FF00FF background. No shadow, no text, no border, no scenery.
 ```
+
+## design/art/soldier-idle.jpg
+- Picture made 2026-12-12 with Nano Banana 3 (google/gemini-nano-banana-3), aspect 1:1, reference design/reference.jpg
+- Cost: $0.05
+- Prompt, word for word:
+
+```text
+One tall armoured soldier in crisp 16-bit pixel art with chunky square pixels and a dark 1-pixel outline, in the same style as the enemy in the reference picture: bulky dark purple armour plates (#3b3050 and #5a3a8e), a rounded helmet with a glowing cyan #3fe0f0 visor slit, thin hot pink #f0508c glow lines on the armour, pink gloves, holding a long wooden spear with a silver blade upright in a guard stance. Side view facing LEFT, full body, centered. Flat pure magenta #FF00FF background. No shadow on the ground, no text, no border, no sparks, no scenery.
+```
